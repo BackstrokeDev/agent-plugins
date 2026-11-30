@@ -5,7 +5,7 @@ you** — not a dev diff. The `update` skill surfaces new entries after you upda
 so every release is a chance to discover what you can now do (a new capability is
 invisible until someone names it).
 
-## Unreleased
+## 0.7.0
 - **Surge: each cohort routed to an image, in one Klaviyo block** — give the agent your
   hero images, a link, and a draft Klaviyo campaign or the audience. Backstroke scores
   them against your control and, where one clears the bar, builds one universal block in
