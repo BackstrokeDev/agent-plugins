@@ -249,7 +249,7 @@ test("surge skill: a surged campaign gets no second block and no re-run", () => 
 
 test("surge skill runs before a subject-line push", () => {
   const t = readFileSync(join(root, "backstroke", "skills", "surge", "SKILL.md"), "utf8").replace(/\s+/g, " ");
-  assert.ok(t.includes("run Surge on the original **before** you push subject lines"));
+  assert.ok(t.includes("drag its block into the email **before** you push subject lines"));
 });
 
 test("surge skill shows every preview warning", () => {
