@@ -33,6 +33,9 @@ writes a block to the Klaviyo library; it never sends anything.
 - The campaign was made in Backstroke → `create-campaign` (its hero gate).
   `create_surge` refuses it. The deciding question is whether the email is already
   built in Klaviyo.
+- The campaign is one of the per-cohort copies a subject-line push made → `create_surge`
+  refuses it. For a campaign that gets both, run Surge on the original **before** you
+  push subject lines: each copy then takes the Surge block with it.
 
 ## How the write works
 `create_surge` is **one tool called twice**:

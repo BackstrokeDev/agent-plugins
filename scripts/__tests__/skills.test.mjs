@@ -247,6 +247,11 @@ test("surge skill: a surged campaign gets no second block and no re-run", () => 
   assert.ok(log.includes("the campaign gets one Surge block"));
 });
 
+test("surge skill runs before a subject-line push", () => {
+  const t = readFileSync(join(root, "backstroke", "skills", "surge", "SKILL.md"), "utf8").replace(/\s+/g, " ");
+  assert.ok(t.includes("run Surge on the original **before** you push subject lines"));
+});
+
 test("surge skill shows every preview warning", () => {
   const t = readFileSync(join(root, "backstroke", "skills", "surge", "SKILL.md"), "utf8").replace(/\s+/g, " ");
   assert.ok(t.includes("Show every preview warning in plain words"));
