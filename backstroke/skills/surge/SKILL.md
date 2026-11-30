@@ -14,7 +14,7 @@ allowed-tools:
   - request_image_upload
 ---
 
-# Playbook: Surge (one block, each cohort its best hero)
+# Playbook: Surge (one block, each cohort routed to an image)
 
 Take the person's hero images and route each demographic cohort to the image
 Backstroke scores highest for it, through one Klaviyo universal block. The block is
@@ -71,8 +71,8 @@ writes a block to the Klaviyo library; it never sends anything.
      `diff.block_numbered` is true, say that Backstroke adds the run number. A
      Klaviyo campaign gets one Surge block only;
    - **how many cohorts** will be scored.
-   If the audience is a large Klaviyo list, say up front that the first load takes
-   about 15 minutes.
+   Show every preview warning in plain words. If one says the audience is not loaded
+   yet, say up front that the first load takes about 15 minutes.
 
 3. **Apply on an explicit yes.** Call `create_surge` again with the same arguments and
    the `fingerprint`. Do not apply on a maybe, a question, or silence. If the person

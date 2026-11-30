@@ -242,4 +242,12 @@ test("surge skill: a surged campaign gets no second block and no re-run", () => 
   assert.ok(t.includes("A Klaviyo campaign gets one Surge block only"));
   assert.ok(t.includes("the campaign already has a Surge block"));
   assert.ok(!t.includes("updated on each run"));
+  const log = readFileSync(join(root, "CHANGELOG.md"), "utf8").replace(/\s+/g, " ");
+  assert.ok(!log.includes("updated on each run"));
+  assert.ok(log.includes("the campaign gets one Surge block"));
+});
+
+test("surge skill shows every preview warning", () => {
+  const t = readFileSync(join(root, "backstroke", "skills", "surge", "SKILL.md"), "utf8").replace(/\s+/g, " ");
+  assert.ok(t.includes("Show every preview warning in plain words"));
 });

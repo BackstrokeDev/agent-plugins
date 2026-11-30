@@ -9,8 +9,8 @@ invisible until someone names it).
 - **Surge: each cohort routed to an image, in one Klaviyo block** — give the agent your
   hero images, a link, and a draft Klaviyo campaign or the audience. Backstroke scores
   them against your control and, where one clears the bar, builds one universal block in
-  your Klaviyo library to drag in place of the control. With a campaign there is one
-  block per campaign, updated on each run. The first load of a large list takes about 15
+  your Klaviyo library to drag in place of the control. With a campaign, the
+  campaign gets one Surge block; change it later in the Backstroke app. The first load of a large list takes about 15
   minutes. Turned on per account; it asks for your yes before it writes.
 
 ## 0.6.0

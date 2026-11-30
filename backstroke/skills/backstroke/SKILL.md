@@ -38,7 +38,7 @@ with the live Backstroke MCP, run the **`update`** skill.
 | Just see subject-line ideas for pasted email copy (no campaign, no write) | call `generate_subject_lines` with the copy | No |
 | Pick the winning hero image among candidates and build/send it in another tool | **`hero-winner-picker`** | No (hand-off is a write — gated) |
 | Quickly find the winning image among a few candidates, zero account setup | **`image-face-off`** | No |
-| Give each demographic cohort its best of their own hero images through one Klaviyo universal block, scored against a control | **`surge`** | Yes — Klaviyo block (gated) |
+| Route each demographic cohort to one of their own hero images through one Klaviyo universal block, scored against a control | **`surge`** | Yes — Klaviyo block (gated) |
 
 ## The tool surface (what Backstroke exposes)
 
@@ -55,7 +55,7 @@ approval gates) → `push_campaign_to_klaviyo` → `schedule_campaign`. Without 
 `get_campaign_status` with the campaign's `name`.
 
 **Surge:** `create_surge` → `get_campaign_status` with the `surge_run_id` (one Klaviyo
-universal block; each cohort gets its best of the person's heroes).
+universal block; each cohort routed to one of the person's heroes).
 
 Every write (`create_campaign`, `create_surge`, `push_subject_lines`, `push_campaign_to_klaviyo`,
 `schedule_campaign`) is one tool called twice: first without `fingerprint` (a preview
