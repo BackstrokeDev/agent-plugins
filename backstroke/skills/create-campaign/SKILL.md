@@ -17,6 +17,8 @@ allowed-tools:
   - get_hero_scores
   - get_campaign_status
   - approve_campaign_step
+  - edit_email
+  - send_test_email
   - generate_subject_lines
   - pick_subject_line
   - push_campaign_to_klaviyo
@@ -202,6 +204,11 @@ When `get_campaign_status` shows `step` `awaiting_hero_approval` or
    once the options are ready: the hero approval starts it (for only their own heroes too, as in
    Approval gates). Without gates, build when
    the options are ready.
+
+   After the build, show the outline and ask if they want any changes: `edit_email`
+   moves or resizes parts and swaps images (a hero swap is scored and routed again).
+   Then offer a test send before the push: `send_test_email` sends to the signed-in
+   person only. Push only on an explicit yes.
 
 7. **Backstroke predictive subject lines.** With approval gates (the status has
    `approval`), do not call `generate_subject_lines` after a build: the server starts the

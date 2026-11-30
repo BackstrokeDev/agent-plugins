@@ -18,7 +18,7 @@ function liveCheck(tools) {
   return spawnSync("node", [join(root, "scripts", "check-live-catalog.mjs"), "--catalog", file], { encoding: "utf8" });
 }
 
-const create = ["get_brand_config", "find_products", "list_audiences", "create_campaign", "generate_hero_images", "request_image_upload", "score_hero_generic", "get_hero_scores", "get_campaign_status", "approve_campaign_step", "generate_subject_lines", "pick_subject_line", "push_campaign_to_klaviyo"];
+const create = ["get_brand_config", "find_products", "list_audiences", "create_campaign", "generate_hero_images", "request_image_upload", "score_hero_generic", "get_hero_scores", "get_campaign_status", "approve_campaign_step", "edit_email", "send_test_email", "generate_subject_lines", "pick_subject_line", "push_campaign_to_klaviyo"];
 
 test("readSkills parses create-campaign allowed tools", () => {
   assert.deepEqual(byName(readSkills(root), "create-campaign").allowed_tools, create);
@@ -255,4 +255,11 @@ test("surge skill runs before a subject-line push", () => {
 test("surge skill shows every preview warning", () => {
   const t = readFileSync(join(root, "backstroke", "skills", "surge", "SKILL.md"), "utf8").replace(/\s+/g, " ");
   assert.ok(t.includes("Show every preview warning in plain words"));
+});
+
+test("create-campaign asks about edits after the build and offers a test send before the push", () => {
+  const skill = readFileSync(join(root, "backstroke", "skills", "create-campaign", "SKILL.md"), "utf8").replace(/\s+/g, " ");
+  assert.ok(skill.includes("ask if they want any changes"));
+  assert.ok(skill.includes("offer a test send before the push"));
+  assert.ok(skill.includes("Push only on an explicit yes."));
 });
