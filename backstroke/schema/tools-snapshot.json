@@ -107,9 +107,9 @@
     "edit_email": {
       "required": ["campaign_id"],
       "params": ["campaign_id", "request", "images", "undo", "fingerprint"],
-      "outputFields": ["campaign_id", "outcome", "lines", "undo_available", "next_check", "fingerprint", "replayed", "warnings", "stage", "diff", "summary"],
+      "outputFields": ["campaign_id", "outcome", "lines", "not_done", "undo_available", "next_check", "fingerprint", "replayed", "warnings", "stage", "diff", "summary"],
       "refusals": ["invalid_request", "not_found", "not_built", "pushed", "building", "unknown_image", "needs_answer", "not_done", "edit_failed", "nothing_to_undo", "hero_pinned_by_set", "subject_lines_running", "editing", "stale_preview", "apply_in_progress", "apply_interrupted"],
-      "untrustedFields": ["lines"],
+      "untrustedFields": ["lines", "not_done"],
       "dailyLimit": 30
     },
     "send_test_email": {

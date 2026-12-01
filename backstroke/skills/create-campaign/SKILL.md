@@ -212,9 +212,11 @@ When `get_campaign_status` shows `step` `awaiting_hero_approval` or
    text change through the redraw above (`hero_copy` with `from_run_id`); other words and links
    change in the Backstroke app (`app_url`). The person's request is the yes: preview
    `edit_email`, then apply with the `fingerprint` in the same turn. Undo goes back one edit
-   and stops; to start over, rebuild (`build: true`), and say first that it drops every edit.
-   `send_test_email` sends one email per hero option that has an audience, to the signed-in
-   person only: say how many. Push only on an explicit yes.
+   and stops. Any rebuild (`build: true`) drops every edit, and so does a headline change or a
+   product swap, because both rebuild: do those before layout edits, and say first that
+   they drop the edits. To start over, rebuild. `send_test_email` sends one email per hero
+   that at least one cohort gets, to the signed-in person only: say how many. For a test to
+   anyone else, point to Send Test in the Backstroke app (`app_url`). Push only on an explicit yes.
 
 7. **Backstroke predictive subject lines.** With approval gates (the status has
    `approval`), do not call `generate_subject_lines` after a build: the server starts the
