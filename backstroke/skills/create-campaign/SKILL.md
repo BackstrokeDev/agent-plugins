@@ -17,6 +17,8 @@ allowed-tools:
   - get_hero_scores
   - get_campaign_status
   - approve_campaign_step
+  - edit_email
+  - send_test_email
   - generate_subject_lines
   - pick_subject_line
   - push_campaign_to_klaviyo
@@ -203,10 +205,18 @@ When `get_campaign_status` shows `step` `awaiting_hero_approval` or
    Approval gates). Without gates, build when
    the options are ready.
 
+   When `edit_email` is in your tools, show the outline after the build and ask if
+   they want any changes. `edit_email` changes the layout (spacing, size, order,
+   alignment) and swaps images. Text and links change in the Backstroke app. A hero
+   swap needs the approval steps. Then offer a test send before the push:
+   `send_test_email` sends to the signed-in person only. Push only on an explicit yes.
+
 7. **Backstroke predictive subject lines.** With approval gates (the status has
    `approval`), do not call `generate_subject_lines` after a build: the server starts the
    subject lines after the email approval, or by itself in autonomous mode. Without gates,
-   call `generate_subject_lines` with the `campaign_id` after the build. Check `get_campaign_status` until `step`
+   call `generate_subject_lines` with the `campaign_id` after the build and, when `edit_email` is in
+   your tools, once the person has said whether they want edits (step 6): edits are refused while the
+   subject lines generate. Check `get_campaign_status` until `step`
    is `subject_lines_ready`. On a subject-line error, tell the person the
    `error_message` and stop: do not retry. Show the
    `subject_line_options` (Backstroke predictive subject lines, made for this brand's

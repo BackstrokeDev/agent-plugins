@@ -18,7 +18,7 @@ function liveCheck(tools) {
   return spawnSync("node", [join(root, "scripts", "check-live-catalog.mjs"), "--catalog", file], { encoding: "utf8" });
 }
 
-const create = ["get_brand_config", "find_products", "list_audiences", "create_campaign", "generate_hero_images", "request_image_upload", "score_hero_generic", "get_hero_scores", "get_campaign_status", "approve_campaign_step", "generate_subject_lines", "pick_subject_line", "push_campaign_to_klaviyo"];
+const create = ["get_brand_config", "find_products", "list_audiences", "create_campaign", "generate_hero_images", "request_image_upload", "score_hero_generic", "get_hero_scores", "get_campaign_status", "approve_campaign_step", "edit_email", "send_test_email", "generate_subject_lines", "pick_subject_line", "push_campaign_to_klaviyo"];
 
 test("readSkills parses create-campaign allowed tools", () => {
   assert.deepEqual(byName(readSkills(root), "create-campaign").allowed_tools, create);
@@ -205,7 +205,18 @@ test("create-campaign reads the built email's outline against the brief; the sta
   ]) assert.ok(skill.includes(line), line);
   const status = JSON.parse(readFileSync(join(root, "backstroke", "schema", "tools-snapshot.json"), "utf8")).tools.get_campaign_status;
   for (const f of ["email_outline", "email_outline_omitted", "email_check", "approved_line"]) assert.ok(status.outputFields.includes(f), f);
-  for (const f of ["email_outline", "email_check"]) assert.ok(status.untrustedFields.includes(f), f);
+  for (const f of ["email_outline", "email_check", "email_edit", "push_preview"]) assert.ok(status.untrustedFields.includes(f), f);
+  for (const f of ["email_edit", "push_preview"]) assert.ok(status.outputFields.includes(f), f);
+});
+
+// The step 6 paragraph is conditional on the tool, says what it can do, and sits in step 6 (before step 7).
+test("create-campaign step 6 offers edit_email only when it is in the tools, and says its reach", () => {
+  const skill = readFileSync(join(root, "backstroke", "skills", "create-campaign", "SKILL.md"), "utf8").replace(/\s+/g, " ");
+  const at = skill.indexOf("When `edit_email` is in your tools, show the outline after the build");
+  assert.ok(at > skill.indexOf("6. **") && at < skill.indexOf("7. **Backstroke predictive subject lines"));
+  assert.ok(skill.includes("`edit_email` changes the layout (spacing, size, order, alignment) and swaps images. Text and links change in the Backstroke app. A hero swap needs the approval steps."));
+  // Edits are refused while subject lines generate, so step 7 (no gates) waits for the edit answer.
+  assert.ok(skill.includes("once the person has said whether they want edits (step 6): edits are refused while the subject lines generate"));
 });
 
 // Adam on ap#9 (11-20): at the hero gate create_campaign is held, so own heroes go through the approval;
@@ -255,4 +266,11 @@ test("surge skill runs before a subject-line push", () => {
 test("surge skill shows every preview warning", () => {
   const t = readFileSync(join(root, "backstroke", "skills", "surge", "SKILL.md"), "utf8").replace(/\s+/g, " ");
   assert.ok(t.includes("Show every preview warning in plain words"));
+});
+
+test("create-campaign asks about edits after the build and offers a test send before the push", () => {
+  const skill = readFileSync(join(root, "backstroke", "skills", "create-campaign", "SKILL.md"), "utf8").replace(/\s+/g, " ");
+  assert.ok(skill.includes("ask if they want any changes"));
+  assert.ok(skill.includes("offer a test send before the push"));
+  assert.ok(skill.includes("Push only on an explicit yes."));
 });

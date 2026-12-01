@@ -1,8 +1,8 @@
 {
   "_comment": "Snapshot of the Backstroke MCP tool contract the skills depend on. Source of truth for the drift check. It mirrors the LIVE hosted endpoint's tools/list — NOT any server repo — so it is unaffected by the MCP source moving repos. IMPORTANT: regenerate against the env we SHIP against (prod). dev can lag prod (it did on 2026-07-20: dev returned no cross-system ids while prod did). `outputFields` are recorded only for tools whose prod response was observed, or whose source contract verifiedAgainst names — absent means not yet verified, not empty. `dailyLimit` is the default per-brand limit (an account can differ).",
   "endpoint": "https://mcp.backstroke.com/mcp",
-  "verifiedAgainst": "prod, 2026-11-13, after that day's Rails and MCP prod deploys: tool names match the live tool catalog; params, required inputs and refusals match the deployed source. generate_hero_images and get_campaign_status follow the BAC-3418 source and are not yet deployed. get_campaign_status email_outline is on prod from 2026-11-18 (backstroke#898). approve_campaign_step and the create_campaign approval_mode params follow the BAC-3450 source and are not yet deployed. read_campaign_content also returns a preview-text field; it is left out here so no doc names it.",
-  "verbPrefixes": ["list", "predict", "score", "get", "read", "push", "switch", "request", "preview", "create", "generate", "schedule", "find", "approve"],
+  "verifiedAgainst": "prod, 2026-11-13, after that day's Rails and MCP prod deploys: tool names match the live tool catalog; params, required inputs and refusals match the deployed source. generate_hero_images and get_campaign_status follow the BAC-3418 source and are not yet deployed. get_campaign_status email_outline is on prod from 2026-11-18 (backstroke#898). approve_campaign_step and the create_campaign approval_mode params follow the BAC-3450 source and are not yet deployed. read_campaign_content also returns a preview-text field; it is left out here so no doc names it. edit_email and send_test_email follow the source and are not yet deployed.",
+  "verbPrefixes": ["list", "predict", "score", "get", "read", "push", "switch", "request", "preview", "create", "generate", "schedule", "find", "approve", "edit", "send"],
   "tools": {
     "score_hero_generic": {
       "required": [],
@@ -93,15 +93,30 @@
     "get_campaign_status": {
       "required": [],
       "params": ["campaign_id", "run_id", "surge_run_id", "name", "wait_seconds"],
-      "outputFields": ["campaign_id", "run_id", "name", "status", "step", "error_message", "error_count", "products", "subject_line_options", "klaviyo_campaigns", "hero_routing", "hero_selection", "hero_images", "hero_copy", "saved_rows", "email_outline", "email_outline_omitted", "email_check", "approved_line", "send_time", "running", "next_check", "app_url", "summary", "phase", "outcome", "retryable"],
+      "outputFields": ["campaign_id", "run_id", "name", "status", "step", "error_message", "error_count", "products", "subject_line_options", "klaviyo_campaigns", "hero_routing", "hero_selection", "hero_images", "hero_copy", "saved_rows", "email_outline", "email_outline_omitted", "email_check", "email_edit", "push_preview", "approved_line", "send_time", "running", "next_check", "app_url", "summary", "phase", "outcome", "retryable"],
       "refusals": ["not_found", "invalid_request", "ambiguous_name"],
-      "untrustedFields": ["subject_line_options", "products", "saved_rows", "email_outline", "email_check"]
+      "untrustedFields": ["subject_line_options", "products", "saved_rows", "email_outline", "email_check", "push_preview", "email_edit"]
     },
     "create_surge": {
       "required": [],
       "params": ["hero_image_urls", "upload_ids", "control_image_url", "link_url", "klaviyo_campaign_id", "audiences", "exclude_audiences", "name", "fingerprint"],
       "outputFields": ["surge_run_id", "control_source", "next_check", "fingerprint", "replayed", "warnings", "left_out", "stage", "diff", "summary"],
       "refusals": ["invalid_request", "not_found", "campaign_not_draft", "no_images", "unknown_audience", "ambiguous_audience", "cohorts_not_ready", "klaviyo_unavailable", "klaviyo_disconnected", "stale_preview", "apply_in_progress", "apply_interrupted"]
+    },
+    "edit_email": {
+      "required": ["campaign_id"],
+      "params": ["campaign_id", "request", "images", "undo", "fingerprint"],
+      "outputFields": ["campaign_id", "outcome", "lines", "undo_available", "next_check", "fingerprint", "replayed", "warnings", "stage", "diff", "summary"],
+      "refusals": ["invalid_request", "not_found", "not_built", "pushed", "building", "unknown_image", "needs_answer", "not_done", "edit_failed", "nothing_to_undo", "hero_pinned_by_set", "editing", "stale_preview", "apply_in_progress", "apply_interrupted"],
+      "untrustedFields": ["lines"],
+      "dailyLimit": 30
+    },
+    "send_test_email": {
+      "required": ["campaign_id"],
+      "params": ["campaign_id"],
+      "outputFields": ["campaign_id", "sent_to", "emails_sent", "hero_count", "summary"],
+      "refusals": ["invalid_request", "not_found", "not_built", "no_email", "editing"],
+      "dailyLimit": 20
     },
     "generate_subject_lines": {
       "required": [],
