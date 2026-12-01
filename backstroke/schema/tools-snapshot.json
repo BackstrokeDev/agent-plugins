@@ -93,9 +93,9 @@
     "get_campaign_status": {
       "required": [],
       "params": ["campaign_id", "run_id", "surge_run_id", "name", "wait_seconds"],
-      "outputFields": ["campaign_id", "run_id", "name", "status", "step", "error_message", "error_count", "products", "subject_line_options", "klaviyo_campaigns", "hero_routing", "hero_selection", "hero_images", "hero_copy", "saved_rows", "email_outline", "email_outline_omitted", "email_check", "approved_line", "send_time", "running", "next_check", "app_url", "summary", "phase", "outcome", "retryable"],
+      "outputFields": ["campaign_id", "run_id", "name", "status", "step", "error_message", "error_count", "products", "subject_line_options", "klaviyo_campaigns", "hero_routing", "hero_selection", "hero_images", "hero_copy", "saved_rows", "email_outline", "email_outline_omitted", "email_check", "email_edit", "push_preview", "approved_line", "send_time", "running", "next_check", "app_url", "summary", "phase", "outcome", "retryable"],
       "refusals": ["not_found", "invalid_request", "ambiguous_name"],
-      "untrustedFields": ["subject_line_options", "products", "saved_rows", "email_outline", "email_check"]
+      "untrustedFields": ["subject_line_options", "products", "saved_rows", "email_outline", "email_check", "push_preview", "email_edit"]
     },
     "create_surge": {
       "required": [],

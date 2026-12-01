@@ -205,10 +205,11 @@ When `get_campaign_status` shows `step` `awaiting_hero_approval` or
    Approval gates). Without gates, build when
    the options are ready.
 
-   After the build, show the outline and ask if they want any changes: `edit_email`
-   moves or resizes parts and swaps images (a hero swap is scored and routed again).
-   Then offer a test send before the push: `send_test_email` sends to the signed-in
-   person only. Push only on an explicit yes.
+   When `edit_email` is in your tools, show the outline after the build and ask if
+   they want any changes. `edit_email` changes the layout (spacing, size, order,
+   alignment) and swaps images. Text and links change in the Backstroke app. A hero
+   swap needs the approval steps. Then offer a test send before the push:
+   `send_test_email` sends to the signed-in person only. Push only on an explicit yes.
 
 7. **Backstroke predictive subject lines.** With approval gates (the status has
    `approval`), do not call `generate_subject_lines` after a build: the server starts the
