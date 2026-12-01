@@ -215,6 +215,8 @@ test("create-campaign step 6 offers edit_email only when it is in the tools, and
   const at = skill.indexOf("When `edit_email` is in your tools, show the outline after the build");
   assert.ok(at > skill.indexOf("6. **") && at < skill.indexOf("7. **Backstroke predictive subject lines"));
   assert.ok(skill.includes("`edit_email` changes the layout (spacing, size, order, alignment) and swaps images. Text and links change in the Backstroke app. A hero swap needs the approval steps."));
+  // Edits are refused while subject lines generate, so step 7 (no gates) waits for the edit answer.
+  assert.ok(skill.includes("once the person has said whether they want edits (step 6): edits are refused while the subject lines generate"));
 });
 
 // Adam on ap#9 (11-20): at the hero gate create_campaign is held, so own heroes go through the approval;
