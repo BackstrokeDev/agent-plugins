@@ -17,8 +17,6 @@ allowed-tools:
   - get_hero_scores
   - get_campaign_status
   - approve_campaign_step
-  - edit_email
-  - send_test_email
   - generate_subject_lines
   - pick_subject_line
   - push_campaign_to_klaviyo
@@ -205,17 +203,24 @@ When `get_campaign_status` shows `step` `awaiting_hero_approval` or
    Approval gates). Without gates, build when
    the options are ready.
 
-   When `edit_email` is in your tools, show the outline after the build and ask if
-   they want any changes. `edit_email` changes the layout (spacing, size, order,
-   alignment) and swaps images. Text and links change in the Backstroke app. A hero
-   swap needs the approval steps. Then offer a test send before the push:
-   `send_test_email` sends to the signed-in person only. Push only on an explicit yes.
+   When `edit_email` is in your tools, offer changes and a test send once, in the message that
+   shows the built email: say the status's offer line, and do not repeat it at later steps.
+   Skip it when the person asked not to be stopped, or said to just do it all. `edit_email`
+   changes the layout (spacing, sizes, widths, alignment, colors, font weight, borders, order,
+   what shows on mobile) and swaps images. It does not change words or links: send it only
+   those parts, and say where the rest changes. The hero's headline, subheadline and button
+   text change through the redraw above (`hero_copy` with `from_run_id`); other words and links
+   change in the Backstroke app (`app_url`). The person's request is the yes: preview
+   `edit_email`, then apply with the `fingerprint` in the same turn. Undo goes back one edit
+   and stops; to start over, rebuild (`build: true`), and say first that it drops every edit.
+   `send_test_email` sends one email per hero option that has an audience, to the signed-in
+   person only: say how many. Push only on an explicit yes.
 
 7. **Backstroke predictive subject lines.** With approval gates (the status has
    `approval`), do not call `generate_subject_lines` after a build: the server starts the
    subject lines after the email approval, or by itself in autonomous mode. Without gates,
    call `generate_subject_lines` with the `campaign_id` after the build and, when `edit_email` is in
-   your tools, once the person has said whether they want edits (step 6): edits are refused while the
+   your tools, once the person has said whether they want edits, or the step 6 stop was skipped: edits are refused while the
    subject lines generate. Check `get_campaign_status` until `step`
    is `subject_lines_ready`. On a subject-line error, tell the person the
    `error_message` and stop: do not retry. Show the
