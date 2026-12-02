@@ -1,8 +1,8 @@
 {
   "_comment": "Snapshot of the Backstroke MCP tool contract the skills depend on. Source of truth for the drift check. It mirrors the LIVE hosted endpoint's tools/list — NOT any server repo — so it is unaffected by the MCP source moving repos. IMPORTANT: regenerate against the env we SHIP against (prod). dev can lag prod (it did on 2026-07-20: dev returned no cross-system ids while prod did). `outputFields` are recorded only for tools whose prod response was observed, or whose source contract verifiedAgainst names — absent means not yet verified, not empty. `dailyLimit` is the default per-brand limit (an account can differ).",
   "endpoint": "https://mcp.backstroke.com/mcp",
-  "verifiedAgainst": "prod, 2026-11-13, after that day's Rails and MCP prod deploys: tool names match the live tool catalog; params, required inputs and refusals match the deployed source. generate_hero_images and get_campaign_status follow the BAC-3418 source and are not yet deployed. get_campaign_status email_outline is on prod from 2026-11-18 (backstroke#898). approve_campaign_step and the create_campaign approval_mode params follow the BAC-3450 source and are not yet deployed. read_campaign_content also returns a preview-text field; it is left out here so no doc names it.",
-  "verbPrefixes": ["list", "predict", "score", "get", "read", "push", "switch", "request", "preview", "create", "generate", "schedule", "find", "approve"],
+  "verifiedAgainst": "prod, 2026-11-13, after that day's Rails and MCP prod deploys: tool names match the live tool catalog; params, required inputs and refusals match the deployed source. generate_hero_images and get_campaign_status follow the BAC-3418 source and are not yet deployed. get_campaign_status email_outline is on prod from 2026-11-18 (backstroke#898). approve_campaign_step and the create_campaign approval_mode params follow the BAC-3450 source and are not yet deployed. read_campaign_content also returns a preview-text field; it is left out here so no doc names it. edit_email and send_test_email follow the source and are not yet deployed.",
+  "verbPrefixes": ["list", "predict", "score", "get", "read", "push", "switch", "request", "preview", "create", "generate", "schedule", "find", "approve", "edit", "send"],
   "tools": {
     "score_hero_generic": {
       "required": [],
@@ -69,12 +69,13 @@
       "required": [],
       "params": ["brief", "name", "campaign_id", "product_urls", "hero_image_url", "upload_id", "alternate_hero_image_urls", "only_given_heroes", "control_group", "hero_link_url", "hero_copy", "audiences", "exclude_audiences", "template_name", "build", "saved_rows", "approval_mode", "approval_mode_reason", "fingerprint"],
       "outputFields": ["campaign_id", "name", "status", "build_started", "build_skipped_reason", "products_added", "failed_urls", "app_url", "replayed", "warnings", "fingerprint", "stage", "diff", "summary"],
-      "refusals": ["invalid_request", "not_found", "unsupported_audience_mode", "unknown_audience", "ambiguous_audience", "klaviyo_unavailable", "klaviyo_disconnected", "no_template", "unknown_template", "too_many_page_urls", "already_generating", "already_pushed", "hero_pinned_by_set", "lists_segments_disabled", "predictive_hero_not_enabled", "cohorts_not_ready", "email_approved", "stale_preview", "apply_in_progress", "apply_interrupted"],
+      "refusals": ["invalid_request", "not_found", "unsupported_audience_mode", "unknown_audience", "ambiguous_audience", "klaviyo_unavailable", "klaviyo_disconnected", "no_template", "unknown_template", "too_many_page_urls", "already_generating", "already_pushed", "hero_pinned_by_set", "lists_segments_disabled", "predictive_hero_not_enabled", "cohorts_not_ready", "email_approved", "stale_preview", "apply_in_progress", "apply_interrupted", "editing"],
       "dailyLimit": 20
     },
     "approve_campaign_step": {
       "required": ["campaign_id", "gate"],
-      "params": ["campaign_id", "gate", "selection", "fingerprint"]
+      "params": ["campaign_id", "gate", "selection", "fingerprint"],
+      "refusals": ["editing"]
     },
     "find_products": {
       "required": [],
@@ -87,15 +88,15 @@
       "required": [],
       "params": ["campaign_id", "description", "product_images", "source_image_url", "base_image_urls", "upload_ids", "hero_copy", "from_run_id", "styles", "count", "method"],
       "outputFields": ["status", "run_id", "campaign_id", "method", "styles", "estimate", "next_check", "summary"],
-      "refusals": ["invalid_request", "not_found", "already_pushed", "already_generating_heroes", "no_source"],
+      "refusals": ["invalid_request", "not_found", "already_pushed", "already_generating_heroes", "no_source", "editing"],
       "dailyLimit": 20
     },
     "get_campaign_status": {
       "required": [],
       "params": ["campaign_id", "run_id", "surge_run_id", "name", "wait_seconds"],
-      "outputFields": ["campaign_id", "run_id", "name", "status", "step", "error_message", "error_count", "products", "subject_line_options", "klaviyo_campaigns", "hero_routing", "hero_selection", "hero_images", "hero_copy", "saved_rows", "email_outline", "email_outline_omitted", "email_check", "approved_line", "send_time", "running", "next_check", "app_url", "summary", "phase", "outcome", "retryable"],
+      "outputFields": ["campaign_id", "run_id", "name", "status", "step", "error_message", "error_count", "products", "subject_line_options", "klaviyo_campaigns", "hero_routing", "hero_selection", "hero_images", "hero_copy", "saved_rows", "email_outline", "email_outline_omitted", "email_check", "email_edit", "push_preview", "approved_line", "send_time", "running", "next_check", "app_url", "summary", "phase", "outcome", "retryable"],
       "refusals": ["not_found", "invalid_request", "ambiguous_name"],
-      "untrustedFields": ["subject_line_options", "products", "saved_rows", "email_outline", "email_check"]
+      "untrustedFields": ["subject_line_options", "products", "saved_rows", "email_outline", "email_check", "push_preview", "email_edit"]
     },
     "create_surge": {
       "required": [],
@@ -103,11 +104,26 @@
       "outputFields": ["surge_run_id", "control_source", "next_check", "fingerprint", "replayed", "warnings", "left_out", "stage", "diff", "summary"],
       "refusals": ["invalid_request", "not_found", "campaign_not_draft", "no_images", "unknown_audience", "ambiguous_audience", "cohorts_not_ready", "klaviyo_unavailable", "klaviyo_disconnected", "stale_preview", "apply_in_progress", "apply_interrupted"]
     },
+    "edit_email": {
+      "required": ["campaign_id"],
+      "params": ["campaign_id", "request", "images", "undo", "fingerprint"],
+      "outputFields": ["campaign_id", "outcome", "lines", "not_done", "undo_available", "next_check", "fingerprint", "replayed", "warnings", "stage", "diff", "summary"],
+      "refusals": ["invalid_request", "not_found", "not_built", "pushed", "building", "unknown_image", "needs_answer", "not_done", "edit_failed", "nothing_to_undo", "hero_pinned_by_set", "subject_lines_running", "editing", "stale_preview", "apply_in_progress", "apply_interrupted"],
+      "untrustedFields": ["lines", "not_done"],
+      "dailyLimit": 30
+    },
+    "send_test_email": {
+      "required": ["campaign_id"],
+      "params": ["campaign_id"],
+      "outputFields": ["campaign_id", "sent_to", "emails_sent", "hero_count", "summary"],
+      "refusals": ["invalid_request", "not_found", "not_built", "no_email", "editing"],
+      "dailyLimit": 20
+    },
     "generate_subject_lines": {
       "required": [],
       "params": ["campaign_id", "email_html", "email_text", "rendered_image_url", "cluster_id", "brand_context", "count", "tone"],
       "outputFields": ["status", "campaign_id", "subject_line_options", "content_source", "summary"],
-      "refusals": ["invalid_request", "invalid_cluster", "not_found", "unsupported_audience_mode", "not_built", "already_generating_subjects", "already_pushed", "lists_segments_disabled", "no_audience", "start_failed", "vision_failed", "generation_failed"],
+      "refusals": ["invalid_request", "invalid_cluster", "not_found", "unsupported_audience_mode", "not_built", "already_generating_subjects", "already_pushed", "lists_segments_disabled", "no_audience", "start_failed", "vision_failed", "generation_failed", "editing"],
       "dailyLimit": 40,
       "untrustedFields": ["subject_line_options"]
     },
@@ -115,20 +131,20 @@
       "required": ["campaign_id", "number"],
       "params": ["campaign_id", "number"],
       "outputFields": ["campaign_id", "number", "subject", "preview", "summary"],
-      "refusals": ["not_found", "not_ready", "no_option"],
+      "refusals": ["not_found", "not_ready", "no_option", "editing"],
       "untrustedFields": ["subject", "preview"]
     },
     "push_campaign_to_klaviyo": {
       "required": ["campaign_id", "selected_subjects"],
       "params": ["campaign_id", "selected_subjects", "fingerprint"],
       "outputFields": ["campaign_id", "status", "replayed", "warnings", "fingerprint", "stage", "diff", "summary"],
-      "refusals": ["invalid_request", "not_found", "unsupported_audience_mode", "not_built", "no_audience", "in_progress", "already_pushed", "already_scheduled", "no_audience_left", "klaviyo_disconnected", "unavailable_audiences", "audience_unverified", "campaign_discarded", "push_enqueue_failed", "rate_limited", "stale_preview", "apply_in_progress", "apply_interrupted"]
+      "refusals": ["invalid_request", "not_found", "unsupported_audience_mode", "not_built", "no_audience", "in_progress", "already_pushed", "already_scheduled", "no_audience_left", "klaviyo_disconnected", "unavailable_audiences", "audience_unverified", "campaign_discarded", "push_enqueue_failed", "rate_limited", "stale_preview", "apply_in_progress", "apply_interrupted", "editing"]
     },
     "schedule_campaign": {
       "required": ["campaign_id"],
       "params": ["campaign_id", "date", "time", "timezone", "send_now", "smart_sending", "fingerprint"],
       "outputFields": ["campaign_id", "status", "send_time", "replayed", "warnings", "fingerprint", "stage", "diff", "summary"],
-      "refusals": ["invalid_request", "not_found", "unclear_send_time", "invalid_send_time", "send_time_parse_error", "send_time_in_past", "in_progress", "already_scheduled", "not_pushed", "klaviyo_disconnected", "audience_unavailable", "audience_unverified", "stale_preview", "apply_in_progress", "apply_interrupted"]
+      "refusals": ["invalid_request", "not_found", "unclear_send_time", "invalid_send_time", "send_time_parse_error", "send_time_in_past", "in_progress", "already_scheduled", "not_pushed", "klaviyo_disconnected", "audience_unavailable", "audience_unverified", "stale_preview", "apply_in_progress", "apply_interrupted", "editing"]
     }
   },
   "retiredNames": {
