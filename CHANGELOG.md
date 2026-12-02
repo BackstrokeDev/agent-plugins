@@ -5,6 +5,14 @@ you** — not a dev diff. The `update` skill surfaces new entries after you upda
 so every release is a chance to discover what you can now do (a new capability is
 invisible until someone names it).
 
+## 0.8.0
+- **Change the built email by asking** — once the email is built, ask for layout changes
+  (spacing, sizes, alignment, colors, order, what shows on mobile) or an image swap, in
+  plain words. Backstroke makes the change, and one undo puts the last version back. Words
+  and links still change in the Backstroke app. Turned on per account.
+- **Send yourself a test** — before you push to Klaviyo, the agent can send the built
+  email to your own inbox, one email for each hero your audience gets.
+
 ## 0.7.0
 - **Surge: each cohort routed to an image, in one Klaviyo block** — give the agent your
   hero images, a link, and a draft Klaviyo campaign or the audience. Backstroke scores
