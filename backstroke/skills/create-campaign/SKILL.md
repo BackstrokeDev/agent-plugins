@@ -202,9 +202,10 @@ When `get_campaign_status` shows `step` `awaiting_hero_approval` or
    newest `run_id` as `from_run_id` and the new `hero_copy`. It draws the new copy on the
    same images, makes no new images and is free; keep the new `run_id` it returns. Never ask the person for new images for a
    copy change. Only the options the person kept are redrawn into the email. When the
-   person wants more options, call `generate_hero_images` again with the `campaign_id`
-   and the same `hero_copy`: the options they kept stay and the new ones fill the free
-   places. When they liked only some, pass those as `alternate_hero_image_urls` first.
+   person wants more options, tell them to click More options in the Backstroke view: each
+   `generate_hero_images` call opens a new view. Only when they cannot see the view, call it
+   again with the `campaign_id` and the same `hero_copy`: the options they kept stay and the
+   new ones fill the free places. When they liked only some, pass those as `alternate_hero_image_urls` first.
    When the result says some options did not fit, ask which heroes to keep. With
    approval gates, do not call `create_campaign` with `build: true` to start the build
    once the options are ready: the hero approval starts it (for only their own heroes too, as in

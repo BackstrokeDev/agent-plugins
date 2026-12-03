@@ -6,9 +6,10 @@ so every release is a chance to discover what you can now do (a new capability i
 invisible until someone names it).
 
 ## 0.8.1
-- **The Backstroke view opens in the side panel** — where your chat app has one, the
-  view opens beside the chat, so the progress and the hero options stay in sight. The
-  agent keeps its reply to one short line while the view is open.
+- **Short replies while the view is open** — the agent keeps its reply to one short line
+  while the Backstroke view shows the progress and the hero options.
+- **More options from the view** — to get more hero options, click More options in the
+  Backstroke view. The new options join the ones you have, in the same view.
 - **You see who picked the control** — Backstroke picks the control hero for you. The
   view and the agent say so, and tell you how to pick another one or send no control group.
 - **After an update, refresh the tool list** — in Claude, open Customize → Connectors →
