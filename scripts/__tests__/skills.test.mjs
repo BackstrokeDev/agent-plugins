@@ -53,6 +53,19 @@ test("the live check passes with a full catalog", () => {
   assert.equal(liveCheck(all).status, 0);
 });
 
+test("the live check accepts a gated tool that is absent from the catalog", () => {
+  const all = buildBundle(root).skills.flatMap((s) => s.allowed_tools);
+  assert.equal(liveCheck(all.filter((t) => t !== "create_surge")).status, 0);
+});
+
+test("the live check still fails an unknown tool when a gated tool is absent", () => {
+  const all = buildBundle(root).skills.flatMap((s) => s.allowed_tools);
+  const r = liveCheck(all.filter((t) => t !== "create_surge" && t !== "create_campaign"));
+  assert.equal(r.status, 1);
+  assert.match(r.stderr, /create_campaign/);
+  assert.doesNotMatch(r.stderr, /create_surge/);
+});
+
 const ok = "name: a\ndescription: d";
 process.env.GITHUB_SHA = "abc";
 
@@ -192,7 +205,25 @@ test("create-campaign reads the built email's outline against the brief; the sta
   ]) assert.ok(skill.includes(line), line);
   const status = JSON.parse(readFileSync(join(root, "backstroke", "schema", "tools-snapshot.json"), "utf8")).tools.get_campaign_status;
   for (const f of ["email_outline", "email_outline_omitted", "email_check", "approved_line"]) assert.ok(status.outputFields.includes(f), f);
-  for (const f of ["email_outline", "email_check"]) assert.ok(status.untrustedFields.includes(f), f);
+  for (const f of ["email_outline", "email_check", "email_edit", "push_preview"]) assert.ok(status.untrustedFields.includes(f), f);
+  for (const f of ["email_edit", "push_preview"]) assert.ok(status.outputFields.includes(f), f);
+});
+
+// The step 6 paragraph is conditional on the tool, says what it can do, and sits in step 6 (before step 7).
+test("create-campaign step 6 offers edit_email only when it is in the tools, and says its reach", () => {
+  const skill = readFileSync(join(root, "backstroke", "skills", "create-campaign", "SKILL.md"), "utf8").replace(/\s+/g, " ");
+  const at = skill.indexOf("When `edit_email` is in your tools, offer changes and a test send once");
+  assert.ok(at > skill.indexOf("6. **") && at < skill.indexOf("7. **Backstroke predictive subject lines"));
+  for (const line of [
+    "changes the layout (spacing, sizes, widths, alignment, colors, font weight, borders, order, what shows on mobile) and swaps images",
+    "change through the redraw above (`hero_copy` with `from_run_id`); other words and links change in the Backstroke app (`app_url`)",
+    "The person's request is the yes: preview `edit_email`, then apply with the `fingerprint` in the same turn",
+    "Undo goes back one edit and stops. Any rebuild (`build: true`) drops every edit",
+    "say first that they drop the edits. To start over, rebuild.",
+  ]) assert.ok(skill.includes(line), line);
+  assert.ok(!skill.includes("A hero swap needs the approval steps"));
+  // Edits are refused while subject lines generate, so step 7 (no gates) waits for the edit answer.
+  assert.ok(skill.includes("once the person has said whether they want edits, or the step 6 stop was skipped: edits are refused while the subject lines generate"));
 });
 
 // Adam on ap#9 (11-20): at the hero gate create_campaign is held, so own heroes go through the approval;
@@ -214,4 +245,59 @@ test("create-campaign asks which template, unless the brief names one", () => {
     "the hero link, which template to use, and whether they have their own hero images",
     "When the brief names a template, use it and do not ask",
   ]) assert.ok(skill.includes(line), line);
+});
+
+test("surge skill shows block_name as is and adds the run number only when block_numbered", () => {
+  const t = readFileSync(join(root, "backstroke", "skills", "surge", "SKILL.md"), "utf8").replace(/\s+/g, " ");
+  assert.ok(t.includes("show `diff.block_name` as it is"));
+  assert.ok(t.includes("Only when `diff.block_numbered` is true, say that Backstroke adds the run number"));
+  assert.ok(!t.includes("it is exactly"));
+  assert.ok(!t.includes("Without a campaign, `block_numbered` is true"));
+});
+
+test("surge skill: a surged campaign gets no second block and no re-run", () => {
+  const t = readFileSync(join(root, "backstroke", "skills", "surge", "SKILL.md"), "utf8").replace(/\s+/g, " ");
+  assert.ok(t.includes("A Klaviyo campaign gets one Surge block only"));
+  assert.ok(t.includes("the campaign already has a Surge block"));
+  assert.ok(!t.includes("updated on each run"));
+  const log = readFileSync(join(root, "CHANGELOG.md"), "utf8").replace(/\s+/g, " ");
+  assert.ok(!log.includes("updated on each run"));
+  assert.ok(log.includes("the campaign gets one Surge block"));
+});
+
+test("surge skill runs before a subject-line push", () => {
+  const t = readFileSync(join(root, "backstroke", "skills", "surge", "SKILL.md"), "utf8").replace(/\s+/g, " ");
+  assert.ok(t.includes("drag its block into the email **before** you push subject lines"));
+});
+
+test("surge skill shows every preview warning", () => {
+  const t = readFileSync(join(root, "backstroke", "skills", "surge", "SKILL.md"), "utf8").replace(/\s+/g, " ");
+  assert.ok(t.includes("Show every preview warning in plain words"));
+});
+
+test("create-campaign asks about edits after the build and offers a test send before the push", () => {
+  const skill = readFileSync(join(root, "backstroke", "skills", "create-campaign", "SKILL.md"), "utf8").replace(/\s+/g, " ");
+  assert.ok(skill.includes("offer changes and a test send once, in the message that shows the built email"));
+  assert.ok(skill.includes("Skip it when the person asked not to be stopped, or said to just do it all"));
+  assert.ok(skill.includes("Any rebuild (`build: true`) drops every edit, and so does a headline change or a product swap, because both rebuild: do those before layout edits"));
+  assert.ok(skill.includes("`send_test_email` sends one email per hero that at least one cohort gets, to the signed-in person only: say how many"));
+  assert.ok(skill.includes("For a test to anyone else, point to Send Test in the Backstroke app (`app_url`)"));
+  assert.ok(skill.includes("Push only on an explicit yes."));
+});
+
+// Gated tools stay out of allowed-tools: mcp hides a skill when any listed tool is missing from the account.
+// Surge is the one skill that is meant to hide without its tool.
+const GATED_ON_PURPOSE = { surge: ["create_surge"] };
+test("no skill lists a gated tool in allowed-tools, except surge's create_surge", () => {
+  const gated = JSON.parse(readFileSync(join(root, "scripts", "gated-tools.json"), "utf8")).tools;
+  assert.ok(gated.includes("edit_email") && gated.includes("send_test_email"));
+  const listed = readSkills(root).flatMap((s) =>
+    s.allowed_tools.filter((t) => gated.includes(t) && !(GATED_ON_PURPOSE[s.name] ?? []).includes(t)).map((t) => `${s.name}: ${t}`));
+  assert.deepEqual(listed, []);
+});
+
+test("the snapshot records the editing refusal on the pipeline tools", () => {
+  const tools = JSON.parse(readFileSync(join(root, "backstroke", "schema", "tools-snapshot.json"), "utf8")).tools;
+  for (const t of ["create_campaign", "generate_subject_lines", "generate_hero_images", "push_campaign_to_klaviyo", "pick_subject_line", "schedule_campaign", "approve_campaign_step"]) assert.ok(tools[t].refusals.includes("editing"), t);
+  assert.ok(tools.edit_email.refusals.includes("subject_lines_running"));
 });
