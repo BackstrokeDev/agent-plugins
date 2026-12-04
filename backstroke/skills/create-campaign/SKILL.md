@@ -67,11 +67,19 @@ When `get_campaign_status` shows `step` `awaiting_hero_approval` or
   the person asks to see the view again. While the view is open, say one short line per
   step and do not repeat what it shows.
 - Say the status `step_line` to the person.
-- At the hero gate, show the status `approval.hero_options` as a numbered list, with
+- At the hero gate, if the Backstroke view is open in this chat, it shows the options:
+  say so in one line, and offer to list them here if the person does not see the view.
+  Do not list them unless asked. Otherwise show the status
+  `approval.hero_options` as a numbered list, with
   each option's `num`, what it is (its `style`) and its link: the Backstroke view uses
   the same numbers. Add a label from `source`: `backstroke` is "(Backstroke option)",
   `product_photo` is "(product photo)", `yours` is "Yours". For example "1. (product
-  photo)", "3. Worn in use (Backstroke option)", "5. Yours". At the
+  photo)", "3. Worn in use (Backstroke option)", "5. Yours". When the status has
+  `approval.control_pick`, Backstroke picked the control hero: name it by its option
+  number (the `hero_options` entry with that `url`), or by its link when it is not an
+  option, and say that the person can pick
+  another hero as the control (star it in the view, or tell you its number) or ask for
+  no control group. At the
   email gate, show the email outline and the `app_url`.
 - Then **stop checking**. The person may approve in the Backstroke view in the chat. The view
   then sends a short chat line, such as "Approved the email". The view and you are two separate
@@ -85,10 +93,16 @@ When `get_campaign_status` shows `step` `awaiting_hero_approval` or
   name ("main 3, also 1 and 5"), or `{backstroke_chooses: true}` for "you choose" or
   "use Backstroke's picks". The email gate has no `selection`.
 - Never approve on your own.
-- When the person asks in the chat for more heroes, call `generate_hero_images` again for
-  the same campaign. The new options join the list with new numbers. A message like
-  "Asked Backstroke for more hero options" means the view already started them: do not
-  call `generate_hero_images` for it.
+- When the person asks in the chat for more heroes and the host shows the Backstroke view,
+  tell them to click More options in the view (in Claude, click Full view first). It makes
+  one more full run, the new options join the list with new numbers, and they pick from all
+  of them. Do not call `generate_hero_images` for them: each call opens a new view. Where the
+  host shows no view (Claude Code, Gemini CLI) or the person cannot see it, call
+  `generate_hero_images` again for the same campaign with the same `hero_copy`. A message
+  like "Asked Backstroke for more hero options" means the view already started them: do not
+  call `generate_hero_images` for it. A message from the view that tells you to call
+  `generate_hero_images` (the view cannot call it on that host) is the person's More options
+  click: call it once, with that `campaign_id`.
 - While the step is `awaiting_hero_approval`, do not build: the hero approval starts the
   build. So ask every build question (the template too) before `generate_hero_images`,
   never at the hero gate. When the person wants only their own heroes, at the hero gate, call
@@ -196,10 +210,10 @@ When `get_campaign_status` shows `step` `awaiting_hero_approval` or
    still show the old copy: call `generate_hero_images` with the `campaign_id`, the
    newest `run_id` as `from_run_id` and the new `hero_copy`. It draws the new copy on the
    same images, makes no new images and is free; keep the new `run_id` it returns. Never ask the person for new images for a
-   copy change. Only the options the person kept are redrawn into the email. When the
-   person wants more options, call `generate_hero_images` again with the `campaign_id`
-   and the same `hero_copy`: the options they kept stay and the new ones fill the free
-   places. When they liked only some, pass those as `alternate_hero_image_urls` first.
+   copy change. Only the options the person kept are redrawn into the email. The More
+   options button is in the view only at the hero gate. After the hero approval, when the
+   person wants more options, call `generate_hero_images` again with the `campaign_id` and
+   the same `hero_copy`: the options they kept stay and the new ones fill the free places. When they liked only some, pass those as `alternate_hero_image_urls` first.
    When the result says some options did not fit, ask which heroes to keep. With
    approval gates, do not call `create_campaign` with `build: true` to start the build
    once the options are ready: the hero approval starts it (for only their own heroes too, as in
