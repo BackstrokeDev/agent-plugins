@@ -28,10 +28,12 @@ predictive sets for the day, so it starts only when the person asked for it.
 
 **Words.** Say "predictive set", "cohort" and "control group". Never say "Creative
 Loop", "loop", "run" (as a noun) or "holdout" to the person. Show each hero's
-`set_label` exactly as given ("Predicted winner" or "Backstroke's pick"). Explain one
+`set_label` exactly as given ("Predicted winner", "Backstroke's pick" or "In your set,
+not sent"); a hero that can be added and has no `set_label` gets no label. Explain one
 only when asked, and only in these words: a Predicted winner is a hero Backstroke
 predicts does better than the control across the whole list; a Backstroke's pick is
-the hero Backstroke picked for the cohorts it goes to (make no other claim). Never say a pick beats the control, never state
+the hero Backstroke picked for the cohorts it goes to (make no other claim); In your
+set, not sent is a hero no cohort gets. Never say a pick beats the control, never state
 a lift, and give a number only when a tool returned it.
 
 **You cannot see the images.** Name heroes only by their number and labels. Never
@@ -100,19 +102,22 @@ guess or retry blindly.
    "Looks good" means the set exactly as returned; it still goes to step 6's preview
    and needs a yes there. When `added` is true, the set is already the campaign's
    hero: go to step 7, and do not preview the add again.
-   **Kept control** (`verdict_kind` is `keep_control`): the control stays the default
-   send and the set is optional. Say the status's lines, then offer its two choices in
-   its order: keep the control (`create_campaign` with `campaign_id`, the
-   `hero_image_url` the status names, `build: true`, `only_given_heroes: true`, then on
-   through steps 7 and 8), or add the set (step 6).
-   Do not press the person to add the set.
+   **Control ranked top** (`control_ranked_top` is true): the set still comes first.
+   Say the status's lines, with its sentence that the control ranked at the top overall
+   and that these heroes are picks, not predicted winners. Then offer its two choices in
+   its order: add the set (step 6), or keep the control for everyone (`create_campaign`
+   with `campaign_id`, the `hero_image_url` the status names, `build: true`,
+   `only_given_heroes: true`, then on through steps 7 and 8). When the status says no
+   cohort gets a hero from the set, do not preview the add: offer the ways on it lists,
+   in its order.
 
 6. **Preview the add, then wait for a yes.** Preview `add_set_to_campaign` with the
-   `run_id`, `campaign_id` and `hero_ids`: the `hero_id` of each chosen number. Then say, from the preview: its `verdict_headline`, and its opt-in line when
+   `run_id`, `campaign_id` and `hero_ids`: the `hero_id` of each chosen number. Then say, from the preview: its `verdict_headline`, and its control-ranked-top line when
    there is one; each hero's number and label as it gives them, and how many; any hero
    `left_out` (it would get no cohort); its control line as given (where the control
    goes, or that every cohort gets a hero); the link; that it replaces the draft's own
-   hero, when it says so; and the control group line exactly as given. End with "Add the
+   hero, when it says so, and which image becomes the control again and which hero is
+   not used, when it names them; and the control group line exactly as given. End with "Add the
    set to [campaign]?" Apply with the `fingerprint` only on a yes given after this
    preview. A yes from before the preview, or to the set in step 5, is not that yes:
    show the preview and ask. If the person changes the picks, preview again. To turn
@@ -140,7 +145,9 @@ guess or retry blindly.
   `create-campaign`); or keep the control: `create_campaign` with `campaign_id`, the
   `hero_image_url` the status names, `build: true`, `only_given_heroes: true`, then
   steps 7 and 8. For `emptied`, say the
-  heroes the status counts can be added back in Backstroke.
+  heroes the status counts can be added back in Backstroke. When `control_ranked_top` is
+  true, lead with the status's control line and offer its ways on in its order: keeping
+  the control comes first.
 - **`loop_pending`** on a build (or a hero-options refusal while a set is being made):
   wait for the set as in step 4. In chat, approving the set is steps 5 and 6
   (`add_set_to_campaign`), and hero options hand off to `create-campaign`. Pass

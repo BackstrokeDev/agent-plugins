@@ -95,7 +95,7 @@
     "get_campaign_status": {
       "required": [],
       "params": ["campaign_id", "run_id", "surge_run_id", "name", "wait_seconds", "include"],
-      "outputFields": ["campaign_id", "run_id", "name", "status", "step", "error_message", "error_count", "products", "subject_line_options", "klaviyo_campaigns", "hero_routing", "hero_selection", "hero_images", "hero_copy", "saved_rows", "email_outline", "email_outline_omitted", "email_check", "approved_line", "send_time", "running", "next_check", "app_url", "summary", "predictive_set", "verdict_kind", "verdict_headline", "round", "heroes_so_far", "estimate", "added", "heroes", "control", "more_available", "available", "stopped_reason", "number", "hero_id", "url", "label", "kind", "set_label", "cohorts", "people", "phase", "outcome", "retryable", "email_edit", "push_preview"],
+      "outputFields": ["campaign_id", "run_id", "name", "status", "step", "error_message", "error_count", "products", "subject_line_options", "klaviyo_campaigns", "hero_routing", "hero_selection", "hero_images", "hero_copy", "saved_rows", "email_outline", "email_outline_omitted", "email_check", "approved_line", "send_time", "running", "next_check", "app_url", "summary", "predictive_set", "verdict_kind", "verdict_headline", "control_ranked_top", "heroes_compared", "round", "heroes_so_far", "estimate", "added", "heroes", "control", "more_available", "available", "stopped_reason", "number", "hero_id", "url", "label", "kind", "set_label", "cohorts", "people", "phase", "outcome", "retryable", "email_edit", "push_preview"],
       "refusals": ["not_found", "invalid_request", "ambiguous_name"],
       "untrustedFields": ["subject_line_options", "products", "saved_rows", "email_outline", "email_check", "push_preview", "email_edit"]
     },
@@ -150,7 +150,7 @@
     "add_set_to_campaign": {
       "required": ["run_id", "campaign_id", "hero_ids"],
       "params": ["run_id", "campaign_id", "hero_ids", "click_through_url", "replace_existing", "fingerprint"],
-      "outputFields": ["campaign_name", "verdict_kind", "verdict_headline", "heroes", "left_out", "control", "click_through_url", "replaces_hero", "control_group", "campaign_id", "next", "replayed", "warnings", "fingerprint", "stage", "diff", "summary"],
+      "outputFields": ["campaign_name", "verdict_kind", "verdict_headline", "control_ranked_top", "heroes_compared", "heroes", "left_out", "control", "click_through_url", "replaces_hero", "control_url", "dropped_hero_url", "control_group", "campaign_id", "next", "replayed", "warnings", "fingerprint", "stage", "diff", "summary"],
       "refusals": ["invalid_request", "not_found", "run_live", "hero_not_allowed", "empty_set", "set_to_campaign_off", "verdict_not_deliverable", "too_many_images", "image_url_too_long", "not_klaviyo", "cohort_sync_pending", "not_v2", "already_sent", "generating", "uses_variations", "has_email", "needs_click_through_url", "replace_required", "stale_preview", "apply_in_progress", "apply_interrupted"]
     },
     "schedule_campaign": {
