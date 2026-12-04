@@ -5,6 +5,11 @@ you** — not a dev diff. The `update` skill surfaces new entries after you upda
 so every release is a chance to discover what you can now do (a new capability is
 invisible until someone names it).
 
+## 0.8.2
+- **The skills match today's Backstroke tools** — the plugin's copy of the tool list now has
+  every option the tools take today (for example, who chose the hero options, words on the hero,
+  and how many options to make), so the skills keep up with what Backstroke can do.
+
 ## 0.8.1
 - **Short replies while the view is open** — the agent keeps its reply to one short line
   while the Backstroke view shows the progress and the hero options.
