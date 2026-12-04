@@ -8,8 +8,9 @@ invisible until someone names it).
 ## 0.8.1
 - **Short replies while the view is open** — the agent keeps its reply to one short line
   while the Backstroke view shows the progress and the hero options.
-- **More options from the view** — to get more hero options, click More options in the
-  Backstroke view. The new options join the ones you have, in the same view.
+- **More hero options from the view** — while you choose heroes, click More options in the
+  Backstroke view (in Claude, click Full view first). It makes one more full run, and the new
+  options join the ones you have, in the same view.
 - **You see who picked the control** — Backstroke picks the control hero for you. The
   view and the agent say so, and tell you how to pick another one or send no control group.
 - **After an update, refresh the tool list** — in Claude, open Customize → Connectors →
