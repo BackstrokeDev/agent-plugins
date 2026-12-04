@@ -5,6 +5,15 @@ you** — not a dev diff. The `update` skill surfaces new entries after you upda
 so every release is a chance to discover what you can now do (a new capability is
 invisible until someone names it).
 
+## 0.9.0
+- **Make a predictive set from chat** — ask for a predictive set on a draft campaign.
+  Backstroke makes new heroes and picks one for each cohort it predicts will click it; it
+  takes a few minutes, and the agent tells you when the set is ready. You see each hero by
+  number with the cohorts and people it goes to, drop or add heroes by number, and see a
+  preview before anything changes. The set goes into the draft only on your yes, then the
+  email builds as usual. If your control ranked in the top two, the agent says so. Turned
+  on per account.
+
 ## 0.8.1
 - **Short replies while the view is open** — the agent keeps its reply to one short line
   while the Backstroke view shows the progress and the hero options.
