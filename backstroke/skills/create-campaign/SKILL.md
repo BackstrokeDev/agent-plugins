@@ -100,7 +100,9 @@ When `get_campaign_status` shows `step` `awaiting_hero_approval` or
   host shows no view (Claude Code, Gemini CLI) or the person cannot see it, call
   `generate_hero_images` again for the same campaign with the same `hero_copy`. A message
   like "Asked Backstroke for more hero options" means the view already started them: do not
-  call `generate_hero_images` for it.
+  call `generate_hero_images` for it. A message from the view that tells you to call
+  `generate_hero_images` (the view cannot call it on that host) is the person's More options
+  click: call it once, with that `campaign_id`.
 - While the step is `awaiting_hero_approval`, do not build: the hero approval starts the
   build. So ask every build question (the template too) before `generate_hero_images`,
   never at the hero gate. When the person wants only their own heroes, at the hero gate, call
