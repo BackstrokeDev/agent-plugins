@@ -102,18 +102,21 @@ guess or retry blindly.
    "Looks good" means the set exactly as returned; it still goes to step 6's preview
    and needs a yes there. When `added` is true, the set is already the campaign's
    hero: go to step 7, and do not preview the add again.
-   **Control ranked top** (`control_ranked_top` is true): the set still comes first.
-   Say the status's lines, with its sentence that the control ranked at the top overall
-   and that these heroes are picks, not predicted winners. Then offer its two choices in
-   its order: add the set (step 6), or keep the control for everyone (`create_campaign`
-   with `campaign_id`, the `hero_image_url` the status names, `build: true`,
-   `only_given_heroes: true`, then on through steps 7 and 8). When the status says no
-   cohort gets a hero from the set, do not preview the add: offer the ways on it lists,
-   in its order.
+   **Control ranked top** (`control_ranked_top` is true): say the status's lines as
+   given, with its sentence that the control ranked in the top two and, when it says so,
+   that these heroes are picks, not predicted winners. Then offer the status's choices in
+   the order it gives them; never reorder them. Most sets lead with the set: add the set
+   (step 6), then keep the control for everyone (`create_campaign` with `campaign_id`,
+   the `hero_image_url` the status names, `build: true`, `only_given_heroes: true`, then
+   on through steps 7 and 8). When `verdict_kind` is `keep_control`, the status keeps the
+   control as the default send and offers the set second; follow that order.
+
+   **No cohort gets a hero from the set** (the status says so): do not preview the add.
+   Offer the ways on it lists, in its order.
 
 6. **Preview the add, then wait for a yes.** Preview `add_set_to_campaign` with the
-   `run_id`, `campaign_id` and `hero_ids`: the `hero_id` of each chosen number. Then say, from the preview: its `verdict_headline`, and its control-ranked-top line when
-   there is one; each hero's number and label as it gives them, and how many; any hero
+   `run_id`, `campaign_id` and `hero_ids`: the `hero_id` of each chosen number. Then say, from the preview: its `verdict_headline`, and its opt-in line when there is one
+   (the control stays the default send); its control-ranked-top line when there is one; each hero's number and label as it gives them, and how many; any hero
    `left_out` (it would get no cohort); its control line as given (where the control
    goes, or that every cohort gets a hero); the link; that it replaces the draft's own
    hero, when it says so, and which image becomes the control again and which hero is
