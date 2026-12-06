@@ -5,6 +5,25 @@ you** — not a dev diff. The `update` skill surfaces new entries after you upda
 so every release is a chance to discover what you can now do (a new capability is
 invisible until someone names it).
 
+## 0.8.1
+- **Short replies while the view is open** — the agent keeps its reply to one short line
+  while the Backstroke view shows the progress and the hero options.
+- **More hero options from the view** — while you choose heroes, click More options in the
+  Backstroke view (in Claude, click Full view first). It makes one more full run, and the new
+  options join the ones you have, in the same view.
+- **You see who picked the control** — Backstroke picks the control hero for you. The
+  view and the agent say so, and tell you how to pick another one or send no control group.
+- **After an update, refresh the tool list** — in Claude, open Customize → Connectors →
+  Backstroke, press Refresh Tool List, then start a new chat. A new chat alone is not enough.
+
+## 0.8.0
+- **Change the built email by asking** — once the email is built, ask for layout changes
+  (spacing, sizes, alignment, colors, order, what shows on mobile) or an image swap, in
+  plain words. Backstroke makes the change, and one undo puts the last version back. Words
+  and links still change in the Backstroke app. Turned on per account.
+- **Send yourself a test** — before you push to Klaviyo, the agent can send the built
+  email to your own inbox, one email for each hero your audience gets.
+
 ## 0.7.0
 - **Surge: each cohort routed to an image, in one Klaviyo block** — give the agent your
   hero images, a link, and a draft Klaviyo campaign or the audience. Backstroke scores
