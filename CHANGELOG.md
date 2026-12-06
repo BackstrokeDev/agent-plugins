@@ -5,6 +5,12 @@ you** — not a dev diff. The `update` skill surfaces new entries after you upda
 so every release is a chance to discover what you can now do (a new capability is
 invisible until someone names it).
 
+## 0.8.3
+- **The campaign guide follows Backstroke's yes and retry rules**: the agent builds the draft on your
+  answer to its one question, and when a step fails it does what Backstroke's status says (one
+  retry, then it tells you the error).
+- **Scheduling is part of the campaign guide**: the guide now lists the schedule tool it uses.
+
 ## 0.8.2
 - **Update check knows every Backstroke tool**: checking for updates no longer reports the guide and
   view tools as missing from your skills.
