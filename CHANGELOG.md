@@ -5,6 +5,10 @@ you** — not a dev diff. The `update` skill surfaces new entries after you upda
 so every release is a chance to discover what you can now do (a new capability is
 invisible until someone names it).
 
+## 0.8.2
+- **Update check knows every Backstroke tool**: checking for updates no longer reports the guide and
+  view tools as missing from your skills.
+
 ## 0.8.1
 - **Short replies while the view is open** — the agent keeps its reply to one short line
   while the Backstroke view shows the progress and the hero options.
