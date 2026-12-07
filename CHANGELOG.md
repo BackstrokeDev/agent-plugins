@@ -6,10 +6,9 @@ so every release is a chance to discover what you can now do (a new capability i
 invisible until someone names it).
 
 ## 0.8.3
-- **The campaign guide follows Backstroke's yes and retry rules**: the agent builds the draft on your
-  answer to its one question, and when a step fails it does what Backstroke's status says (one
-  retry, then it tells you the error).
-- **Scheduling is part of the campaign guide**: the guide now lists the schedule tool it uses.
+- **Subject lines get one more try**: if Backstroke's subject lines fail, the agent tries once more
+  before it tells you. If it asked you nothing before it made the draft, it shows you the plan and
+  waits for your yes.
 
 ## 0.8.2
 - **Update check knows every Backstroke tool**: checking for updates no longer reports the guide and

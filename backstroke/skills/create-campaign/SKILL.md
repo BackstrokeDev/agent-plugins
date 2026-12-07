@@ -30,7 +30,7 @@ yourself.** Fill every gap you can from the brand and the catalog, and ask the p
 only for what you cannot know, in one message: the audience, the hero link, which template to use,
 and whether they have their own hero images. Two steps always wait for the person's explicit yes:
 the push to Klaviyo and the schedule. In review mode, two more steps wait: the hero approval and the email approval. `create_campaign` applies on the person's
-answer to the one message in step 4; if you asked nothing, show the preview and apply only on a yes. In autonomous mode, the person's words are that yes. A built draft is a fine
+answer to the one message in step 4; if you asked nothing, show the preview and apply only on a yes. When the person asked not to be stopped (step 1), those words are the yes for `create_campaign`, never for the push or the schedule. A built draft is a fine
 place to stop.
 
 ## Tell the person what is happening
