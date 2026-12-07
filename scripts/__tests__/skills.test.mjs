@@ -178,8 +178,8 @@ test("drift check: a hosts line in the skill body does not make a published skil
 test("snapshot: the hero tools carry the composed hero options contract (BAC-3418)", () => {
   const { tools } = JSON.parse(readFileSync(join(root, "backstroke", "schema", "tools-snapshot.json"), "utf8"));
   const gen = tools.generate_hero_images;
-  for (const p of ["description", "base_image_urls", "upload_ids", "hero_copy", "from_run_id", "count"]) assert.ok(gen.params.includes(p), `generate_hero_images param ${p}`);
-  assert.deepEqual(gen.required, []);
+  for (const p of ["description", "base_image_urls", "upload_ids", "hero_copy", "from_run_id", "count", "chosen_by", "copy_on_hero", "max_options"]) assert.ok(gen.params.includes(p), `generate_hero_images param ${p}`);
+  assert.deepEqual(gen.required, ["chosen_by"]);
   assert.ok(gen.outputFields.includes("run_id"));
   assert.ok(gen.refusals.includes("no_source") && !gen.refusals.includes("no_source_image"));
   const status = tools.get_campaign_status;
