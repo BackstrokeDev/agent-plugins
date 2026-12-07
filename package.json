@@ -1,6 +1,6 @@
 {
   "name": "backstroke-agent-plugins",
-  "version": "0.8.3",
+  "version": "0.9.1",
   "private": true,
   "license": "UNLICENSED",
   "description": "Backstroke plugin for Claude Code — predictive marketing skills that chain into your ESP.",
