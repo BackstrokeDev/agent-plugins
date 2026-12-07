@@ -317,6 +317,9 @@ test("create-campaign lists schedule_campaign and no gated tool, so hosts withou
   }
 });
 
-test("create-campaign says an autonomous request is the yes for the draft", () => {
-  assert.match(byName(readSkills(root), "create-campaign").body, /In autonomous mode, the person's words are that yes/);
+// Adam on #15: the autonomous yes covers the draft only, and ships with the guard that it is no schedule yes.
+test("create-campaign: a request not to be stopped is the yes for the draft only, never for the push or schedule", () => {
+  const body = byName(readSkills(root), "create-campaign").body.replace(/\s+/g, " ");
+  assert.match(body, /those words are the yes for `create_campaign`, never for the push or the schedule/);
+  assert.match(body, /A yes to an earlier step, or "just do it", is not that yes\./);
 });
