@@ -6,7 +6,7 @@ so every release is a chance to discover what you can now do (a new capability i
 invisible until someone names it).
 
 ## 0.10.2
-- **Each winning hero names every cohort it wins**: the agent now tells you, for each winning hero, which cohorts it wins, by name and, when known, with how many subscribers each one has.
+- **Each winning hero shows the cohorts it wins**: the agent now names the largest cohorts each winning hero wins, with how many subscribers each one has when known. It has the id of every cohort the hero wins.
 
 ## 0.10.1
 - **Products on a campaign show the same details as a product search**: each product now carries its
