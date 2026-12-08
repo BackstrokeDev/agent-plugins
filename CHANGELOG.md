@@ -7,7 +7,7 @@ invisible until someone names it).
 
 ## 0.10.1
 - **Products on a campaign show the same details as a product search**: each product now carries its
-  price, sale price, sale flag and image. The agent can compare the products on a campaign with the
+  price, its original (compare-at) price, whether it is on sale, and its image. The agent can compare the products on a campaign with the
   products in your store.
 
 ## 0.10.0
