@@ -5,6 +5,12 @@ you** — not a dev diff. The `update` skill surfaces new entries after you upda
 so every release is a chance to discover what you can now do (a new capability is
 invisible until someone names it).
 
+## 0.10.0
+- **Subject lines and Klaviyo campaigns come back named the same way everywhere**: subject line
+  ideas and pushed Klaviyo campaigns now carry the preview text and the Klaviyo campaign id under
+  one name each. The agent can pass them straight to the next step, and it gives you the link to
+  each campaign in Klaviyo.
+
 ## 0.9.1
 - **Subject lines get one more try**: if Backstroke's subject lines fail, the agent tries once more
   before it tells you. If it asked you nothing before it made the draft, it shows you the plan and

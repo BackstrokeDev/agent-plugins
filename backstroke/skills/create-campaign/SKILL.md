@@ -253,7 +253,7 @@ When `get_campaign_status` shows `step` `awaiting_hero_approval` or
 
 8. **One recap, then push to Klaviyo — needs a yes.** Preview
    `push_campaign_to_klaviyo` with the `campaign_id` and `selected_subjects`: exactly
-   one `{ subject, preview }`. Then give one recap: the approval mode
+   one `{ subject, preview_text }`. Then give one recap: the approval mode
    (review or autonomous); the products and why each was
    picked; the offer and headline, marked "(I wrote these)" when you wrote them; the
    heroes, as `get_campaign_status` gives them (below); the audience; the subject line
@@ -282,7 +282,9 @@ When `get_campaign_status` shows `step` `awaiting_hero_approval` or
    push again. Apply only on a yes given after the person saw this preview and its
    warnings; if you had no preview when they said yes, preview now, show it, and ask
    again. Never suggest a permission rule to skip a prompt. Then check
-   `get_campaign_status` until `step` is `pushed`. It is now a draft in Klaviyo.
+   `get_campaign_status` until `step` is `pushed`. It is now a draft in Klaviyo. Its `klaviyo_campaigns[]` rows
+   give `klaviyo_campaign_id` and `klaviyo_url`: show the person the link, and pass the id
+   as it is to any later step that takes `klaviyo_campaign_id`.
 
 9. **Schedule the send — needs a yes.** Ask which time zone the send time is in;
    never guess it. Preview `schedule_campaign` with `date`, `time` and `timezone` in

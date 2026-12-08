@@ -1,7 +1,7 @@
 {
   "_comment": "Snapshot of the Backstroke MCP tool contract the skills depend on. Source of truth for the drift check. It mirrors the LIVE hosted endpoint's tools/list — NOT any server repo — so it is unaffected by the MCP source moving repos. IMPORTANT: regenerate against the env we SHIP against (prod). dev can lag prod (it did on 2026-07-20: dev returned no cross-system ids while prod did). `outputFields` are recorded only for tools whose prod response was observed, or whose source contract verifiedAgainst names — absent means not yet verified, not empty. `dailyLimit` is the default per-brand limit (an account can differ).",
   "endpoint": "https://mcp.backstroke.com/mcp",
-  "verifiedAgainst": "prod, 2026-12-07, built from the deployed source (backstroke f1c49499, mcp e7ada06d, both on prod that day), no live tools/list call; tool names also checked against the live /tool-catalog (31 released, beta = start_predictive_set and add_set_to_campaign). Changed since 2026-12-04: start_predictive_set and add_set_to_campaign are added (both are beta: flag-gated per account, so the public catalog lists them under beta), and the 0.9.0 hand-added entries now match the source: both refuse editing, and start_predictive_set returns summary. get_campaign_status adds the include input and the predictive_set output (its subfields and each hero's fields are flattened into the top-level outputFields). create_campaign adds the loop_pending and set_add_unfinished refusals and the control_group_note output. generate_hero_images adds the hero_pinned_by_set and loop_running refusals. Left out: route_heroes, record_surge_click and approve_step_in_app are app-only; predict_subject_lines, predict_subject_lines_for_my_audience and push_subject_lines_to_klaviyo are still served but were dropped from the skills in 0.4.0 for generate_subject_lines and push_subject_lines, so no doc names them; read_campaign_content's preview-text field is left out so no doc names it; add_set_to_campaign never returns needs_input, so it is not listed. daily_limit_reached, which every capability declares, is not listed as a refusal, as before; dailyLimit carries the limit.",
+  "verifiedAgainst": "prod, 2026-12-07, built from the deployed source (backstroke f1c49499, mcp e7ada06d, both on prod that day), no live tools/list call; tool names also checked against the live /tool-catalog (31 released, beta = start_predictive_set and add_set_to_campaign). Changed since 2026-12-04: start_predictive_set and add_set_to_campaign are added (both are beta: flag-gated per account, so the public catalog lists them under beta), and the 0.9.0 hand-added entries now match the source: both refuse editing, and start_predictive_set returns summary. get_campaign_status adds the include input and the predictive_set output (its subfields and each hero's fields are flattened into the top-level outputFields). create_campaign adds the loop_pending and set_add_unfinished refusals and the control_group_note output. generate_hero_images adds the hero_pinned_by_set and loop_running refusals. Left out: route_heroes, record_surge_click and approve_step_in_app are app-only; predict_subject_lines, predict_subject_lines_for_my_audience and push_subject_lines_to_klaviyo are still served but were dropped from the skills in 0.4.0 for generate_subject_lines and push_subject_lines, so no doc names them; read_campaign_content's preview-text field is left out so no doc names it; add_set_to_campaign never returns needs_input, so it is not listed. Changed 2026-12-08 for 0.10.0, before it is on prod: built by hand from the Rails schemas and the mcp fixture on branch owen/mcp-batch2-a, no live call. The preview-text field is preview_text everywhere (push_subject_lines input and rows, pick_subject_line, generate_subject_lines and get_campaign_status options); preview and preheader stay accepted as inputs until 2027-01-15 but no doc teaches them, so preheader is a retired field. push_subject_lines and schedule_campaign rows, and get_campaign_status klaviyo_campaigns rows, carry klaviyo_campaign_id and klaviyo_url (klaviyo_id is retired). daily_limit_reached, which every capability declares, is not listed as a refusal, as before; dailyLimit carries the limit.",
   "verbPrefixes": ["list", "predict", "score", "get", "read", "push", "switch", "request", "preview", "create", "generate", "schedule", "find", "approve", "edit", "send", "open", "start", "add"],
   "tools": {
     "score_hero_generic": {
@@ -63,8 +63,8 @@
     },
     "push_subject_lines": {
       "required": ["mode"],
-      "params": ["mode", "campaign_id", "selected_subjects", "klaviyo_campaign_id", "subject", "preheader", "fingerprint"],
-      "outputFields": ["outcome", "campaigns_created", "campaigns_total", "campaigns", "failed", "original_unscheduled", "orphan_drafts", "replayed", "warnings", "fingerprint", "needs_input", "stage", "diff", "summary"],
+      "params": ["mode", "campaign_id", "selected_subjects", "klaviyo_campaign_id", "subject", "preview_text", "fingerprint"],
+      "outputFields": ["outcome", "campaigns_created", "campaigns_total", "campaigns", "failed", "original_unscheduled", "orphan_drafts", "replayed", "warnings", "fingerprint", "needs_input", "stage", "diff", "summary", "klaviyo_campaign_id", "klaviyo_url", "preview_text"],
       "refusals": ["invalid_request", "not_found", "push_failed", "not_editable", "update_failed", "stale_preview", "apply_in_progress", "apply_interrupted"]
     },
     "create_campaign": {
@@ -97,7 +97,7 @@
     "get_campaign_status": {
       "required": [],
       "params": ["campaign_id", "run_id", "surge_run_id", "name", "wait_seconds", "show_images", "images_from", "include"],
-      "outputFields": ["campaign_id", "run_id", "surge_run_id", "default_image_url", "name", "campaign_name", "klaviyo_campaign_id", "sync_note", "cohort_count", "audience_label", "audience_size", "images", "cohorts", "block_name", "klaviyo_url", "control_share", "weight_basis", "control_error", "error", "status", "push_to_klaviyo", "step", "error_message", "error_count", "products", "subject_line_options", "klaviyo_campaigns", "hero_routing", "hero_selection", "hero_images", "hero_copy", "saved_rows", "email_outline", "email_outline_omitted", "email_check", "email_edit", "push_preview", "approval", "approved_line", "step_line", "not_started_line", "send_time", "running", "next_check", "app_url", "summary", "phase", "outcome", "retryable", "predictive_set", "verdict_kind", "verdict_headline", "control_ranked_top", "heroes_compared", "round", "heroes_so_far", "estimate", "added", "heroes", "control", "more_available", "available", "stopped_reason", "number", "hero_id", "url", "label", "kind", "set_label", "people"],
+      "outputFields": ["campaign_id", "run_id", "surge_run_id", "default_image_url", "name", "campaign_name", "klaviyo_campaign_id", "sync_note", "cohort_count", "audience_label", "audience_size", "images", "cohorts", "block_name", "klaviyo_url", "control_share", "weight_basis", "control_error", "error", "status", "push_to_klaviyo", "step", "error_message", "error_count", "products", "subject_line_options", "klaviyo_campaigns", "hero_routing", "hero_selection", "hero_images", "hero_copy", "saved_rows", "email_outline", "email_outline_omitted", "email_check", "email_edit", "push_preview", "approval", "approved_line", "step_line", "not_started_line", "send_time", "running", "next_check", "app_url", "summary", "phase", "outcome", "retryable", "predictive_set", "verdict_kind", "verdict_headline", "control_ranked_top", "heroes_compared", "round", "heroes_so_far", "estimate", "added", "heroes", "control", "more_available", "available", "stopped_reason", "number", "hero_id", "url", "label", "kind", "set_label", "people", "subject", "preview_text", "picked", "audience_names"],
       "refusals": ["not_found", "invalid_request", "ambiguous_name"],
       "untrustedFields": ["subject_line_options", "products", "saved_rows", "email_outline", "email_check", "push_preview", "email_edit"]
     },
@@ -125,7 +125,7 @@
     "generate_subject_lines": {
       "required": [],
       "params": ["campaign_id", "email_html", "email_text", "rendered_image_url", "cluster_id", "brand_context", "count", "tone"],
-      "outputFields": ["status", "campaign_id", "subject_line_options", "content_source", "next_check", "summary"],
+      "outputFields": ["status", "campaign_id", "subject_line_options", "content_source", "next_check", "summary", "preview_text"],
       "refusals": ["invalid_request", "invalid_cluster", "not_found", "unsupported_audience_mode", "not_built", "already_generating_subjects", "already_pushed", "needs_email_approval", "lists_segments_disabled", "no_audience", "start_failed", "vision_failed", "generation_failed", "editing"],
       "dailyLimit": 40,
       "untrustedFields": ["subject_line_options"]
@@ -133,9 +133,9 @@
     "pick_subject_line": {
       "required": ["campaign_id", "number"],
       "params": ["campaign_id", "number"],
-      "outputFields": ["campaign_id", "number", "subject", "preview", "summary"],
+      "outputFields": ["campaign_id", "number", "subject", "preview_text", "summary"],
       "refusals": ["invalid_request", "not_found", "not_ready", "no_option", "editing"],
-      "untrustedFields": ["subject", "preview"]
+      "untrustedFields": ["subject", "preview_text"]
     },
     "push_campaign_to_klaviyo": {
       "required": ["campaign_id", "selected_subjects"],
@@ -158,7 +158,7 @@
     "schedule_campaign": {
       "required": ["campaign_id"],
       "params": ["campaign_id", "date", "time", "timezone", "send_now", "smart_sending", "fingerprint"],
-      "outputFields": ["campaign_id", "status", "send_time", "next_check", "replayed", "warnings", "fingerprint", "needs_input", "stage", "diff", "summary"],
+      "outputFields": ["campaign_id", "status", "send_time", "next_check", "replayed", "warnings", "fingerprint", "needs_input", "stage", "diff", "summary", "klaviyo_campaigns", "klaviyo_campaign_id", "klaviyo_url"],
       "refusals": ["invalid_request", "not_found", "unclear_send_time", "invalid_send_time", "send_time_parse_error", "send_time_in_past", "in_progress", "already_scheduled", "not_pushed", "klaviyo_disconnected", "audience_unavailable", "audience_unverified", "stale_preview", "apply_in_progress", "apply_interrupted", "editing"]
     },
     "get_guide": {
@@ -183,6 +183,8 @@
     "top_cohort_name": "(renamed: top_cohort, on each winner)",
     "top_cohort_id": "(removed: use top_cohort, on each winner)",
     "cohort_name": "(removed: the per-cohort table is no longer returned)",
-    "include_breakdown": "(removed: the input no longer exists)"
+    "include_breakdown": "(removed: the input no longer exists)",
+    "klaviyo_id": "(renamed: klaviyo_campaign_id)",
+    "preheader": "(renamed: preview_text)"
   }
 }
