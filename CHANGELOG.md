@@ -6,7 +6,7 @@ so every release is a chance to discover what you can now do (a new capability i
 invisible until someone names it).
 
 ## 0.10.3
-- **The agent names your uploaded images the way you named them**: it now knows which uploaded image is which by its file name, so it calls each image by the name you gave it.
+- **The agent names your uploaded images the way you named them**: for images you upload from now on, the agent knows which is which by its file name, so it calls each image by the name you gave it. Older uploads are called by the order they uploaded.
 
 ## 0.10.2
 - **Each winning hero names every cohort it wins**: the agent now tells you, for each winning hero, which cohorts it wins, by name and, when known, with how many subscribers each one has.
