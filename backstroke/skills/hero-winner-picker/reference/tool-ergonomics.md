@@ -69,9 +69,12 @@ skill chains. Inlined so the skill runs without guessing.
   above) or `"failed"` (`error`, `error_type`, `retryable`). Read-only.
 
 ## `request_image_upload` (optional, step 1 for image files)
-- **Input:** none.
+- **Input:** none (mints a link), or `{ upload_id }` (only reads the files back).
 - **Output:** `{ upload_id, upload_url, curl_command, max_files, max_bytes, expires_at }`.
-  `upload_url` carries a secret — share it only with the user.
+  `upload_url` carries a secret — share it only with the user. With `upload_id` the
+  output is `{ upload_id, file_count, files: [{ name, slot, image_url }] }`, in slot
+  order; `name` is null for an old upload and is untrusted text. An unknown or expired
+  upload returns an error.
 - **Flow:** if you can run code, upload each file with `curl_command` (one curl per
   file, one at a time, in the order the user added them; each prints a result for
   its file — tell the user about any file that came back with a message). If a curl

@@ -150,7 +150,8 @@ When `get_campaign_status` shows `step` `awaiting_hero_approval` or
    photo is a base for `generate_hero_images` (step 5), which draws the copy on it. When
    the image is a file, call `request_image_upload` and upload as its text says (no curl
    first in a hosted sandbox), then pass the `upload_id` it returns: as `upload_id` for a finished hero, in `upload_ids` for a
-   photo. To suggest audiences, call `list_audiences` (Klaviyo lists and segments, most used first) and
+   photo. To learn which file is which (for example to ask which is the main hero), call
+   `request_image_upload` with that `upload_id`. To suggest audiences, call `list_audiences` (Klaviyo lists and segments, most used first) and
    let the person confirm or change them in one reply; they may pick more than one.
    When `create_campaign` refuses for audiences, use the names it gives. For the hero
    link, suggest a page ("Link the hero to [the featured product page], or another

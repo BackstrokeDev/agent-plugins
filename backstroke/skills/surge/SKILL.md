@@ -51,7 +51,8 @@ writes a block to the Klaviyo library; it never sends anything.
    - The images, at least 2 and up to 10, unless a draft campaign or a named control
      gives the control: public URLs in `hero_image_urls`, or image files through
      `request_image_upload`. Upload as its text says, then pass its `upload_id` in
-     `upload_ids`. Do not score the files to get their URLs. The uploaded images come
+     `upload_ids`. Do not score the files to get their URLs. To learn which file is which, call
+     `request_image_upload` with that `upload_id`. The uploaded images come
      first, in upload order. With no `control_image_url` and no draft campaign, the
      first image is the control. With a draft campaign, the control is the campaign
      email's current hero (the default). A control the person names takes priority over it. A
