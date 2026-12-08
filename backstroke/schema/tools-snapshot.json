@@ -181,7 +181,7 @@
     "per_cohort": "(removed: the per-cohort table is no longer returned)",
     "per_segment": "(removed: no named-segment pick exists)",
     "top_cohort_name": "(renamed: top_cohort, on each winner)",
-    "top_cohort_id": "(removed: use top_cohort, on each winner)",
+    "top_cohort_id": "(removed: use won_cohorts[].id, on each winner)",
     "cohort_name": "(removed: the per-cohort table is no longer returned)",
     "include_breakdown": "(removed: the input no longer exists)",
     "klaviyo_id": "(renamed: klaviyo_campaign_id)",

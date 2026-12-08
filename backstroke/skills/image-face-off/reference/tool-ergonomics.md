@@ -13,7 +13,8 @@ skill uses. Inlined so the skill runs without guessing.
   { status: "completed",
     cohort_count: 5,
     share_basis: "audience" | "cohorts",
-    winners: [ { input_url, image_url, win_count, share|null, top_cohort|null } ],
+    winners: [ { input_url, image_url, win_count, share|null, top_cohort|null,
+                  won_cohorts: [ { id, label, demographics, subscribers|null } ] } ],
     best: { input_url, image_url } | null,
     images: [ { input_url, image_url, status: "scored"|"refused", code, message,
                 retryable, behind?, behind_pct?, close? } ] }
@@ -21,7 +22,9 @@ skill uses. Inlined so the skill runs without guessing.
 - **`winners[]`** is ordered: most cohorts won first, then total winning score. Don't
   re-sort it. `top_cohort` is a demographic cohort — e.g. "male / 45-60 / east /
   medium" — the one cohort that image wins by the most (may be null). It is a model
-  descriptor, not a Klaviyo list or segment and not a Cluster.
+  descriptor, not a Klaviyo list or segment and not a Cluster. `won_cohorts[]` lists
+  every cohort the image wins (`id`, `label`, `demographics`, `subscribers` or null),
+  largest audience first. Read cohort ids from it.
 - **`share`** = `win_count / cohort_count`: `score_hero_generic` always returns
   `share_basis: "cohorts"`. Null → omit it.
 - **`best`** = the winner with the highest average score across all cohorts; the

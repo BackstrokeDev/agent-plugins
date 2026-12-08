@@ -5,6 +5,9 @@ you** — not a dev diff. The `update` skill surfaces new entries after you upda
 so every release is a chance to discover what you can now do (a new capability is
 invisible until someone names it).
 
+## 0.10.2
+- **Each winning hero names every cohort it wins**: the agent now tells you, for each winning hero, which cohorts it wins by name and how many subscribers each one has. It can tell you who each hero is for.
+
 ## 0.10.1
 - **Products on a campaign show the same details as a product search**: each product now carries its
   price, its original (compare-at) price, whether it is on sale, and its image. The agent can compare the products on a campaign with the

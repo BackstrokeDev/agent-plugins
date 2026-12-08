@@ -94,8 +94,11 @@ on a **portable `image_url`** — not a hidden internal id. Works today.
      so the files after it shift. If any file failed, say "the 2nd image that
      uploaded" or ask the user which is which.
    - **Winners** — `winners[]` is already ordered, most cohorts won first. For each:
-     `win_count` of `cohort_count` cohorts, its `share`, and `top_cohort` (the one
-     cohort it wins by the most; may be null). Say what `share` is from `share_basis`:
+     `win_count` of `cohort_count` cohorts, its `share`, `top_cohort` (the one
+     cohort it wins by the most; may be null), and `won_cohorts[]` (every cohort it
+     wins, largest audience first). Name a cohort by its `label` and give its
+     `subscribers` when it is not null. When you need a cohort id, read
+     `won_cohorts[].id`. Say what `share` is from `share_basis`:
      `"audience"` → the % of subscribers in the cohorts it wins; `"cohorts"` → just
      the fraction of cohorts it wins (no subscriber counts were available). `share` can
      be null — then leave it out.
