@@ -72,7 +72,7 @@ value in one tool call.
    - **Winners** — `winners[]` is already ordered, most cohorts won first. Give each
      one's `win_count` of `cohort_count` cohorts, its `share` (the fraction of
      cohorts it wins: `score_hero_generic` always returns `share_basis: "cohorts"`;
-     omit a null `share`) `top_cohort` (the demographic it wins
+     omit a null `share`), `top_cohort` (the demographic it wins
      by the most), and `won_cohorts[]` (every cohort it wins: name each by its
      `label`, with its `subscribers` when not null; read ids from `won_cohorts[].id`).
    - **Best overall** — `best`: the winner with the highest average score across
