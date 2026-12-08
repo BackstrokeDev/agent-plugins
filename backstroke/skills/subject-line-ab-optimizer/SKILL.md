@@ -65,7 +65,8 @@ the user has reviewed and approved the exact lines.*
    `lean` returns subject, preview text, `images[].src`, links, and body text — enough
    to generate from. Use `format:"raw"` only if you truly need exact template
    markup (100–300 KB). Use the returned body text as `email_text` (or
-   `email_html`) for step 4.
+   `email_html`) for step 4. A Backstroke `email_html_url` is a download link for a tool outside
+   Backstroke. It is not the `email_html` string input: do not pass the url there.
 
 3. **List the Clusters.** Call `list_clusters`. Show the user the Cluster names and
    descriptions and ask which Cluster(s) to tailor for. **Filter for push:** only

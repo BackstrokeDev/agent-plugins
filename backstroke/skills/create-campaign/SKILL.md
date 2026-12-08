@@ -208,7 +208,7 @@ When `get_campaign_status` shows `step` `awaiting_hero_approval` or
    replaces those edits). If it still does not match, give the person the `app_url`.
    On `error`, follow the status text;
    a retry never schedules, and a push again waits for a yes as in step 8. Give the person the `app_url` so they can review
-   the email in Backstroke. To change the draft, call `create_campaign` again with
+   the email in Backstroke. To give the email to another tool, call `get_campaign_status` with `include_html` and pass `email_html_url`. To change the draft, call `create_campaign` again with
    `campaign_id` and only the fields that change; `build: true` replaces the built
    email, with any edits made in the builder. When `hero_copy` changes, the options
    still show the old copy: call `generate_hero_images` with the `campaign_id`, the
