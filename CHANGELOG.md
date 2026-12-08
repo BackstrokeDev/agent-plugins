@@ -5,6 +5,11 @@ you** — not a dev diff. The `update` skill surfaces new entries after you upda
 so every release is a chance to discover what you can now do (a new capability is
 invisible until someone names it).
 
+## 0.10.1
+- **Products on a campaign show the same details as a product search**: each product now carries its
+  price, sale price, sale flag and image. The agent can compare the products on a campaign with the
+  products in your store.
+
 ## 0.10.0
 - **Subject lines and Klaviyo campaigns come back named the same way everywhere**: subject line
   ideas and pushed Klaviyo campaigns now carry the preview text and the Klaviyo campaign id under
