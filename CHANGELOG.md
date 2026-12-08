@@ -6,7 +6,7 @@ so every release is a chance to discover what you can now do (a new capability i
 invisible until someone names it).
 
 ## 0.10.4
-- **The agent can hand your built email to another tool**: it asks Backstroke for a short-lived download link (15 minutes) to the email html, and gives that link to the other tool. Release this version only after the Rails and mcp parts are deployed.
+- **The agent can hand your built email to another tool**: it asks Backstroke for a short-lived download link (15 minutes) to the stored email html, and gives that link to the other tool. The file is the email before it is made personal for each cohort.
 
 ## 0.10.3
 - **The agent names your uploaded images the way you named them**: for images you upload from now on, the agent knows which is which by its file name, so it calls each image by the name you gave it. Older uploads are called by the order they uploaded.
