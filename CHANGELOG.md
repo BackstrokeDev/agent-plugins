@@ -5,6 +5,18 @@ you** — not a dev diff. The `update` skill surfaces new entries after you upda
 so every release is a chance to discover what you can now do (a new capability is
 invisible until someone names it).
 
+## 0.10.0
+- **Subject lines and Klaviyo campaigns come back named the same way everywhere**: subject line
+  ideas and pushed Klaviyo campaigns now carry the preview text and the Klaviyo campaign id under
+  one name each. The agent can pass them straight to the next step, and it gives you the link to
+  each campaign in Klaviyo.
+- **Products on a campaign show the same details as a product search**: each product now carries its
+  price, its original (compare-at) price, whether it is on sale, and its image. The agent can compare the products on a campaign with the
+  products in your store.
+- **Each winning hero shows the cohorts it wins**: the agent now names the 5 largest cohorts each winning hero wins, and says how many more, with how many subscribers each one has when known. It has the id of every cohort the hero wins.
+- **The agent names your uploaded images the way you named them**: for images you upload from now on, the agent knows which is which by its file name, so it calls each image by the name you gave it. Older uploads are called by the order they uploaded.
+- **The agent can hand your built email to another tool**: it asks Backstroke for a short-lived download link (15 minutes) to the stored email html, and gives that link to the other tool. The file is the email before it is made personal for each cohort, so the agent tells you the per-cohort heroes work only when the email is sent from Klaviyo.
+
 ## 0.9.1
 - **Subject lines get one more try**: if Backstroke's subject lines fail, the agent tries once more
   before it tells you. If it asked you nothing before it made the draft, it shows you the plan and

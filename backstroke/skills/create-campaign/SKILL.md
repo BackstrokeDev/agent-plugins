@@ -150,7 +150,9 @@ When `get_campaign_status` shows `step` `awaiting_hero_approval` or
    photo is a base for `generate_hero_images` (step 5), which draws the copy on it. When
    the image is a file, call `request_image_upload` and upload as its text says (no curl
    first in a hosted sandbox), then pass the `upload_id` it returns: as `upload_id` for a finished hero, in `upload_ids` for a
-   photo. To suggest audiences, call `list_audiences` (Klaviyo lists and segments, most used first) and
+   photo. To learn which file is which (for example to ask which is the main hero), call
+   `request_image_upload` with that `upload_id`.
+   To suggest audiences, call `list_audiences` (Klaviyo lists and segments, most used first) and
    let the person confirm or change them in one reply; they may pick more than one.
    When `create_campaign` refuses for audiences, use the names it gives. For the hero
    link, suggest a page ("Link the hero to [the featured product page], or another
@@ -206,7 +208,7 @@ When `get_campaign_status` shows `step` `awaiting_hero_approval` or
    replaces those edits). If it still does not match, give the person the `app_url`.
    On `error`, follow the status text;
    a retry never schedules, and a push again waits for a yes as in step 8. Give the person the `app_url` so they can review
-   the email in Backstroke. To change the draft, call `create_campaign` again with
+   the email in Backstroke. To give the email to another tool, call `get_campaign_status` with `include_html` and pass `email_html_url`. Tell the person the per-cohort heroes work only when the email is sent from Klaviyo. To change the draft, call `create_campaign` again with
    `campaign_id` and only the fields that change; `build: true` replaces the built
    email, with any edits made in the builder. When `hero_copy` changes, the options
    still show the old copy: call `generate_hero_images` with the `campaign_id`, the
@@ -253,7 +255,7 @@ When `get_campaign_status` shows `step` `awaiting_hero_approval` or
 
 8. **One recap, then push to Klaviyo — needs a yes.** Preview
    `push_campaign_to_klaviyo` with the `campaign_id` and `selected_subjects`: exactly
-   one `{ subject, preview }`. Then give one recap: the approval mode
+   one `{ subject, preview_text }`. Then give one recap: the approval mode
    (review or autonomous); the products and why each was
    picked; the offer and headline, marked "(I wrote these)" when you wrote them; the
    heroes, as `get_campaign_status` gives them (below); the audience; the subject line
@@ -282,7 +284,9 @@ When `get_campaign_status` shows `step` `awaiting_hero_approval` or
    push again. Apply only on a yes given after the person saw this preview and its
    warnings; if you had no preview when they said yes, preview now, show it, and ask
    again. Never suggest a permission rule to skip a prompt. Then check
-   `get_campaign_status` until `step` is `pushed`. It is now a draft in Klaviyo.
+   `get_campaign_status` until `step` is `pushed`. It is now a draft in Klaviyo. Its `klaviyo_campaigns[]` rows
+   give `klaviyo_campaign_id` and `klaviyo_url`: show the person the link, and pass the id
+   as it is to any later step that takes `klaviyo_campaign_id`.
 
 9. **Schedule the send — needs a yes.** Ask which time zone the send time is in;
    never guess it. Preview `schedule_campaign` with `date`, `time` and `timezone` in

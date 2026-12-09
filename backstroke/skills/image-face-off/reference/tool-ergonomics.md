@@ -13,7 +13,8 @@ skill uses. Inlined so the skill runs without guessing.
   { status: "completed",
     cohort_count: 5,
     share_basis: "audience" | "cohorts",
-    winners: [ { input_url, image_url, win_count, share|null, top_cohort|null } ],
+    winners: [ { input_url, image_url, win_count, share|null, top_cohort|null,
+                  won_cohorts: [ { id, label, demographics, subscribers|null } ] } ],
     best: { input_url, image_url } | null,
     images: [ { input_url, image_url, status: "scored"|"refused", code, message,
                 retryable, behind?, behind_pct?, close? } ] }
@@ -21,7 +22,9 @@ skill uses. Inlined so the skill runs without guessing.
 - **`winners[]`** is ordered: most cohorts won first, then total winning score. Don't
   re-sort it. `top_cohort` is a demographic cohort — e.g. "male / 45-60 / east /
   medium" — the one cohort that image wins by the most (may be null). It is a model
-  descriptor, not a Klaviyo list or segment and not a Cluster.
+  descriptor, not a Klaviyo list or segment and not a Cluster. `won_cohorts[]` lists
+  every cohort the image wins (`id`, `label`, `demographics`, `subscribers` or null),
+  largest audience first. Read cohort ids from it.
 - **`share`** = `win_count / cohort_count`: `score_hero_generic` always returns
   `share_basis: "cohorts"`. Null → omit it.
 - **`best`** = the winner with the highest average score across all cohorts; the
@@ -45,8 +48,12 @@ skill uses. Inlined so the skill runs without guessing.
 - **Poll** this repeatedly until `completed` or `failed`. Read-only.
 
 ## `request_image_upload` (optional)
-- **Input:** none. **Output:** `{ upload_id, upload_url, curl_command, max_files,
-  max_bytes, expires_at }`. `upload_url` carries a secret — share it only with the user.
+- **Input:** none (mints a link), or `{ upload_id }` (only reads the files back).
+  **Output:** `{ upload_id, upload_url, curl_command, max_files, max_bytes, expires_at }`.
+  `upload_url` carries a secret — share it only with the user. With `upload_id` the
+  output is `{ upload_id, file_count, files: [{ name, slot, image_url }] }`, in slot
+  order; `name` is null for an old upload and is untrusted text. An unknown or expired
+  upload returns the error `UPLOAD_NOT_FOUND`.
 - **Flow:** if you can run code, upload each file with `curl_command` (one curl per
   file; tell the user about any file that came back with a message). If a curl fails,
   or you can't run code, give the user `upload_url` and wait until they say they're
