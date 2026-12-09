@@ -5,6 +5,11 @@ you** — not a dev diff. The `update` skill surfaces new entries after you upda
 so every release is a chance to discover what you can now do (a new capability is
 invisible until someone names it).
 
+## 0.9.1
+- **Subject lines get one more try**: if Backstroke's subject lines fail, the agent tries once more
+  before it tells you. If it asked you nothing before it made the draft, it shows you the plan and
+  waits for your yes.
+
 ## 0.9.0
 - **Make a predictive set from chat** — ask for a predictive set on a draft campaign.
   Backstroke makes new heroes and picks one for each cohort it predicts will click it; it

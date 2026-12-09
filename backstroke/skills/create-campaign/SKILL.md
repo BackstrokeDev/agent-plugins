@@ -20,6 +20,7 @@ allowed-tools:
   - generate_subject_lines
   - pick_subject_line
   - push_campaign_to_klaviyo
+  - schedule_campaign
 ---
 
 # Playbook: create a campaign from a prompt
@@ -28,7 +29,8 @@ Take one prompt to a built email in Klaviyo, scheduled to send. **Run on by
 yourself.** Fill every gap you can from the brand and the catalog, and ask the person
 only for what you cannot know, in one message: the audience, the hero link, which template to use,
 and whether they have their own hero images. Two steps always wait for the person's explicit yes:
-the push to Klaviyo and the schedule. In review mode, two more steps wait: the hero approval and the email approval. Nothing else needs a yes. A built draft is a fine
+the push to Klaviyo and the schedule. In review mode, two more steps wait: the hero approval and the email approval. `create_campaign` applies on the person's
+answer to the one message in step 4; if you asked nothing, show the preview and apply only on a yes. When the person asked not to be stopped (step 1), those words are the yes for `create_campaign`, never for the push or the schedule. A built draft is a fine
 place to stop.
 
 ## Tell the person what is happening
@@ -202,8 +204,8 @@ When `get_campaign_status` shows `step` `awaiting_hero_approval` or
    email in Backstroke. Before that, rebuild to fix it at most once, and
    ask first if the person may have edited the email in the builder (`build: true`
    replaces those edits). If it still does not match, give the person the `app_url`.
-   On `error`, retry once as the status text
-   says; a retry never schedules, and a push again waits for a yes as in step 8. Give the person the `app_url` so they can review
+   On `error`, follow the status text;
+   a retry never schedules, and a push again waits for a yes as in step 8. Give the person the `app_url` so they can review
    the email in Backstroke. To change the draft, call `create_campaign` again with
    `campaign_id` and only the fields that change; `build: true` replaces the built
    email, with any edits made in the builder. When `hero_copy` changes, the options
@@ -241,8 +243,7 @@ When `get_campaign_status` shows `step` `awaiting_hero_approval` or
    call `generate_subject_lines` with the `campaign_id` after the build and, when `edit_email` is in
    your tools, once the person has said whether they want edits, or the step 6 stop was skipped: edits are refused while the
    subject lines generate. Check `get_campaign_status` until `step`
-   is `subject_lines_ready`. On a subject-line error, tell the person the
-   `error_message` and stop: do not retry. Show the
+   is `subject_lines_ready`. On a subject-line error, follow the status text. Show the
    `subject_line_options` (Backstroke predictive subject lines, made for this brand's
    audience) with the one you recommend and why. When the person picks a number, call
    `pick_subject_line` with the `campaign_id` and that number: the Backstroke view uses the

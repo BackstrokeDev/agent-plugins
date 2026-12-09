@@ -61,8 +61,7 @@ universal block; each cohort routed to one of the person's heroes).
 Every write (`create_campaign`, `create_surge`, `push_subject_lines`, `push_campaign_to_klaviyo`,
 `schedule_campaign`) is one tool called twice: first without `fingerprint` (a preview
 that writes nothing), then with that `fingerprint`. `create_campaign` makes a
-Backstroke draft and applies without asking; `create_surge` and the other three apply only after the
-user says yes. `approve_campaign_step` previews and applies in one turn, on the person's yes.
+Backstroke draft; the create-campaign guide says when it applies. `create_surge` and the other three apply only after the user says yes. `approve_campaign_step` previews and applies in one turn, on the person's yes.
 
 ## The one rule
 Any tool that **pushes to or sends from** a marketing account (`push_subject_lines`,

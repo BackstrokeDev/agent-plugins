@@ -18,7 +18,7 @@ function liveCheck(tools, beta) {
   return spawnSync("node", [join(root, "scripts", "check-live-catalog.mjs"), "--catalog", file], { encoding: "utf8" });
 }
 
-const create = ["get_brand_config", "find_products", "list_audiences", "create_campaign", "generate_hero_images", "request_image_upload", "score_hero_generic", "get_hero_scores", "get_campaign_status", "approve_campaign_step", "generate_subject_lines", "pick_subject_line", "push_campaign_to_klaviyo"];
+const create = ["get_brand_config", "find_products", "list_audiences", "create_campaign", "generate_hero_images", "request_image_upload", "score_hero_generic", "get_hero_scores", "get_campaign_status", "approve_campaign_step", "generate_subject_lines", "pick_subject_line", "push_campaign_to_klaviyo", "schedule_campaign"];
 
 test("readSkills parses create-campaign allowed tools", () => {
   assert.deepEqual(byName(readSkills(root), "create-campaign").allowed_tools, create);
@@ -355,4 +355,26 @@ test("the snapshot records the editing refusal on the pipeline tools", () => {
   const tools = JSON.parse(readFileSync(join(root, "backstroke", "schema", "tools-snapshot.json"), "utf8")).tools;
   for (const t of ["create_campaign", "generate_subject_lines", "generate_hero_images", "push_campaign_to_klaviyo", "pick_subject_line", "schedule_campaign", "approve_campaign_step"]) assert.ok(tools[t].refusals.includes("editing"), t);
   assert.ok(tools.edit_email.refusals.includes("subject_lines_running"));
+});
+
+// Batch 1: the server text owns the yes and retry rules; the skills point at it and never contradict it.
+test("no skill says a write applies without asking, or forbids the retry the status text gives", () => {
+  for (const s of readSkills(root)) {
+    assert.doesNotMatch(s.body, /applies without asking|Nothing else needs a yes|do not retry/, s.name);
+  }
+});
+
+test("create-campaign lists schedule_campaign and no gated tool, so hosts without the gated tools still see it", () => {
+  const tools = byName(readSkills(root), "create-campaign").allowed_tools;
+  assert.ok(tools.includes("schedule_campaign"));
+  for (const gated of JSON.parse(readFileSync(join(root, "scripts", "gated-tools.json"), "utf8")).tools ?? []) {
+    assert.ok(!tools.includes(gated), gated);
+  }
+});
+
+// Adam on #15: the autonomous yes covers the draft only, and ships with the guard that it is no schedule yes.
+test("create-campaign: a request not to be stopped is the yes for the draft only, never for the push or schedule", () => {
+  const body = byName(readSkills(root), "create-campaign").body.replace(/\s+/g, " ");
+  assert.match(body, /those words are the yes for `create_campaign`, never for the push or the schedule/);
+  assert.match(body, /A yes to an earlier step, or "just do it", is not that yes\./);
 });
