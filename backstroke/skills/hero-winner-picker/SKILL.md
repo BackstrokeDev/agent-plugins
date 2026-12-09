@@ -96,8 +96,8 @@ on a **portable `image_url`** — not a hidden internal id. Works today.
    - **Winners** — `winners[]` is already ordered, most cohorts won first. For each:
      `win_count` of `cohort_count` cohorts, its `share`, `top_cohort` (the one
      cohort it wins by the most; may be null), and `won_cohorts[]` (every cohort it
-     wins, largest audience first). Name a cohort by its `label` and give its
-     `subscribers` when it is not null. When you need a cohort id, read
+     wins, largest audience first). Name the first 5 by `label`, in the order given,
+     with `subscribers` when it is not null, then say "and N more". When you need a cohort id, read
      `won_cohorts[].id`. Say what `share` is from `share_basis`:
      `"audience"` → the % of subscribers in the cohorts it wins; `"cohorts"` → just
      the fraction of cohorts it wins (no subscriber counts were available). `share` can

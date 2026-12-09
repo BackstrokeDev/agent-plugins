@@ -186,6 +186,7 @@ test("snapshot: the hero tools carry the composed hero options contract (BAC-341
   assert.ok(status.params.includes("run_id"));
   assert.ok(status.outputFields.includes("run_id"));
   assert.ok(status.untrustedFields.includes("saved_rows"));
+  assert.deepEqual(tools.request_image_upload.untrustedFields, ["files"]);
 });
 
 test("create-campaign skill names the run_id and from_run_id hero flows (BAC-3418)", () => {

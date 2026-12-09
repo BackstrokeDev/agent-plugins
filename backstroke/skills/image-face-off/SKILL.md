@@ -73,8 +73,9 @@ value in one tool call.
      one's `win_count` of `cohort_count` cohorts, its `share` (the fraction of
      cohorts it wins: `score_hero_generic` always returns `share_basis: "cohorts"`;
      omit a null `share`), `top_cohort` (the demographic it wins
-     by the most), and `won_cohorts[]` (every cohort it wins: name each by its
-     `label`, with its `subscribers` when not null; read ids from `won_cohorts[].id`).
+     by the most), and `won_cohorts[]` (the cohorts it wins, largest audience first:
+     name the first 5 by `label`, in the order given, with `subscribers` when not
+     null, then say "and N more"; read ids from `won_cohorts[].id`).
    - **Best overall** — `best`: the winner with the highest average score across
      all cohorts, the pick if they send one image to everyone. It can differ from the
      first winner; say so.

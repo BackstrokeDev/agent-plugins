@@ -22,7 +22,8 @@
     "request_image_upload": {
       "required": [],
       "params": ["upload_id"],
-      "outputFields": ["upload_id", "upload_url", "curl_command", "max_files", "max_bytes", "expires_at", "file_count", "files"]
+      "outputFields": ["upload_id", "upload_url", "curl_command", "max_files", "max_bytes", "expires_at", "file_count", "files"],
+      "untrustedFields": ["files"]
     },
     "list_clusters": {
       "required": [],
