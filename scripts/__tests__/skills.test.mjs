@@ -453,3 +453,16 @@ test("create-campaign: a request not to be stopped is the yes for the draft only
   assert.match(body, /those words are the yes for `create_campaign`, never for the push or the schedule/);
   assert.match(body, /A yes to an earlier step, or "just do it", is not that yes\./);
 });
+
+test("predictive-set: when tweak_hero is offered, the set starts with generate_hero_images and reads hero_set", () => {
+  const raw = readFileSync(join(root, "backstroke", "skills", "predictive-set", "SKILL.md"), "utf8");
+  const s = raw.replace(/\s+/g, " ");
+  assert.match(raw.split("---")[1], /^\s+- generate_hero_images$/m);
+  assert.ok(s.includes("**When `tweak_hero` is offered**, never call `start_predictive_set`"));
+  assert.ok(s.includes("call `generate_hero_images` with the `campaign_id` and `chosen_by` person"));
+  assert.ok(s.includes("**When `tweak_hero` is offered**, read `hero_set`"));
+  assert.ok(s.includes("approve with the tool `hero_set` `approve_with` names"));
+  // Flag-off steps stay as they are.
+  assert.ok(s.includes("Call `start_predictive_set` with the `campaign_id`"));
+  assert.ok(s.includes("When `predictive_set.status` is `ready`"));
+});

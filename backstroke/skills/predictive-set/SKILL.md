@@ -14,6 +14,7 @@ allowed-tools:
   - list_audiences
   - create_campaign
   - start_predictive_set
+  - generate_hero_images
   - add_set_to_campaign
   - get_campaign_status
 ---
@@ -84,7 +85,9 @@ guess or retry blindly.
    `audiences` and the rest, then apply. With an existing draft, pass its
    `campaign_id` and only what changes.
 
-3. **Start the set.** Call `start_predictive_set` with the `campaign_id` (add
+3. **Start the set.** **When `tweak_hero` is offered**, never call `start_predictive_set`: call
+   `generate_hero_images` with the `campaign_id` and `chosen_by` person (no `quick_options`), and tell the
+   person what its `tell_person` and `estimate` say. Without `tweak_hero`: Call `start_predictive_set` with the `campaign_id` (add
    `control_image_url` only when the person gives their own control image). It starts
    at once. Tell the person: the draft's name; the time from `estimate`
    (`low_minutes` to `high_minutes`); that it used 1 of their predictive sets for
@@ -100,7 +103,10 @@ guess or retry blindly.
    `campaign_id`, call `get_campaign_status` with the draft's `name`, or ask which
    campaign.
 
-5. **Show the set by number.** When `predictive_set.status` is `ready`, lead with its
+5. **Show the set by number.** **When `tweak_hero` is offered**, read `hero_set` (its `status`,
+   and each hero's `number`, `kind`, `share`, `cohorts`, `url` and `hero_id`), not `predictive_set`:
+   it has no `set_label` or `verdict_headline`, so name each hero by the words of the status text.
+   Without `tweak_hero`: When `predictive_set.status` is `ready`, lead with its
    `verdict_headline` when there is one, then follow the status text's next step. Show
    each hero in `heroes` as a numbered line: its `number`, `set_label`, `label` (its
    style), cohorts and people, and its `url` as a link. When `more_available` is above
@@ -123,7 +129,8 @@ guess or retry blindly.
    **No cohort gets a hero from the set** (the status says so): do not preview the add.
    Offer the ways on it lists, in its order.
 
-6. **Preview the add, then wait for a yes.** Preview `add_set_to_campaign` with the
+6. **Preview the add, then wait for a yes.** **When `tweak_hero` is offered**, approve with the tool
+   `hero_set` `approve_with` names; `run_id` is optional. Preview `add_set_to_campaign` with the
    `run_id`, `campaign_id` and `hero_ids`: the `hero_id` of each chosen number. Then say, from the preview: its `verdict_headline`, and its opt-in line when there is one
    (the control stays the default send); its control-ranked-top line when there is one; each hero's number and label as it gives them, and how many; any hero
    `left_out` (it would get no cohort); its control line as given (where the control
