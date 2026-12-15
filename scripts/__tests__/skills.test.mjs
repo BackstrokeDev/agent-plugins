@@ -303,6 +303,45 @@ test("create-campaign asks options-or-set on a bare hero ask, never on a campaig
   assert.ok(skill.includes("picks it when asked → `predictive-set`"));
 });
 
+const skillText = (n) => readFileSync(join(root, "backstroke", "skills", n, "SKILL.md"), "utf8").replace(/\s+/g, " ");
+const THREE_WAY = "Which hero do you want? 1. Your own hero image. 2. A predictive set: Backstroke makes heroes and scores them for each cohort against your control (the default). 3. One hero made now that you can tweak.";
+
+test("both skills ask ONE three-way hero question at the start, only when tweak_hero is offered", () => {
+  for (const n of ["create-campaign", "predictive-set"]) {
+    const s = skillText(n);
+    assert.ok(s.includes(THREE_WAY), n);
+    assert.ok(s.includes("**When `tweak_hero` is offered**, ask"), n);
+    assert.ok(s.includes("Make nothing before the answer") || s.includes("make nothing before the answer"), n);
+    assert.ok(s.includes("`quick_options` true and `max_options` 1"), n);
+  }
+  assert.ok(skillText("create-campaign").includes("step 5 calls `generate_hero_images` with `quick_options` true and `max_options` 1"));
+  assert.ok(skillText("create-campaign").includes("add `quick_options` true and `max_options` 1"));
+});
+
+test("predictive-set teaches the tweak_hero steps, the limit relay, and a new set only on the person's yes", () => {
+  const s = skillText("predictive-set");
+  assert.ok(s.includes("Only if `tweak_hero` is offered."));
+  for (const step of ["**Describe one change.**", "**Preview.**", "**Score.**", "**The person chooses.**"]) assert.ok(s.includes(step), step);
+  assert.ok(s.includes("Nothing in the set changes before this step."));
+  assert.ok(s.includes("the original and the edit each beat the control in"));
+  assert.ok(s.includes("never tweak a hero on your own"));
+  assert.ok(s.includes("A set allows 10 tweaks. When `tweak_limit` comes back, relay Rails' text as given"));
+  assert.ok(s.includes("starts only on the person's own words"));
+  assert.ok(s.includes("`new_set` true only after that yes"));
+});
+
+test("no skill limits tweak_hero to Loop heroes, and the person-facing text never says loop", () => {
+  for (const n of ["create-campaign", "predictive-set"]) {
+    const s = skillText(n);
+    assert.ok(!/loop heroes only/i.test(s), n);
+  }
+  // predictive-set names the words only to forbid them and in its routing description.
+  const cc = skillText("create-campaign");
+  assert.ok(!/\bloops?\b|\bholdout\b/i.test(cc));
+  const tweak = skillText("predictive-set").split("## Tweak a hero")[1].split("## When it doesn't go")[0];
+  assert.ok(!/\bloops?\b|\bholdout\b|\bruns?\b/i.test(tweak));
+});
+
 test("surge skill shows block_name as is and adds the run number only when block_numbered", () => {
   const t = readFileSync(join(root, "backstroke", "skills", "surge", "SKILL.md"), "utf8").replace(/\s+/g, " ");
   assert.ok(t.includes("show `diff.block_name` as it is"));

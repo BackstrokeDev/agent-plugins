@@ -51,12 +51,20 @@ guess or retry blindly.
 1. **Start only on an explicit ask.** Make a set when the person asked for a predictive
    set (or a Creative Loop), or said yes after hearing the time and that it uses 1 of
    today's sets. Never make one for a plain "make me an email" prompt: that goes to
-   `create-campaign` with hero options. When they ask for hero images and name neither
+   `create-campaign`, which asks the hero question first (below). When they ask for hero images and name neither
    path ("build me some hero images"), ask the one question exactly as the
    `start_predictive_set` description words it, once, and only when that tool is
    available (without it, never mention predictive sets). If you can't see that
    description, ask whether they want hero options or a predictive set, which takes
-   several minutes and uses one of today's sets. Their answer is the ask. Hero options
+   several minutes and uses one of today's sets. Their answer is the ask.
+   **When `tweak_hero` is offered**, ask ONE question on the hero instead, at the start of
+   the campaign, with the build questions: "Which hero do you want? 1. Your own hero image.
+   2. A predictive set: Backstroke makes heroes and scores them for each cohort against
+   your control (the default). 3. One hero made now that you can tweak." Make nothing
+   before the answer. Their own image: hand off to `create-campaign`. A predictive set:
+   step 2 on. One hero: hand off to `create-campaign`, which calls `generate_hero_images`
+   with `quick_options` true and `max_options` 1. Without `start_predictive_set`, the set
+   is not offered and hero options are the default. Hero options
    → hand off to `create-campaign`. If the person has not yet been asked whether they
    have their own hero images, ask that in the same message, not as a second question:
    their own images work with either path (they join the hero options, or one is the
@@ -140,6 +148,29 @@ guess or retry blindly.
    product: do not call `generate_hero_images` (it is refused while a set owns the
    hero), and offer a new draft with a new predictive set, or removing the set in
    Backstroke and then hero options through `create-campaign`.
+
+## Tweak a hero
+Only if `tweak_hero` is offered. A tweak changes one photo of a hero in the set, or of the
+one hero made now. The person asks for it ("tweak 2: make the sky darker"); never tweak a
+hero on your own. Use the hero's `number` as `get_campaign_status` lists it. Steps:
+1. **Describe one change.** Call `tweak_hero` with `campaign_id`, `hero`, `action`
+   `preview` and `instruction` (one change, 1 to 500 characters). It returns a `tweak_id`.
+2. **Preview.** When the changed photo is ready, show the person its `url` as a link.
+   You cannot see it: do not describe it.
+3. **Score.** Call `tweak_hero` with `action` `score` and the `tweak_id`. When it is
+   scored, say how many cohorts the original and the edit each beat the control in (the
+   result gives both numbers), then ask which to use.
+4. **The person chooses.** Call `tweak_hero` with `action` `choose`, the `tweak_id` and
+   `choice` `edit` (use the edit) or `original` (keep the original). Nothing in the set
+   changes before this step.
+
+A set allows 10 tweaks. When `tweak_limit` comes back, relay Rails' text as given; do not
+state a limit of your own. Follow every other refusal's message. A tweak never starts a
+predictive set.
+
+**A new set** starts only on the person's own words ("make a new set"), never because a
+tweak failed or the limit is reached: call `generate_hero_images` with `new_set` true
+only after that yes.
 
 ## When it doesn't go as planned
 - **`no_winner`, `emptied`, `expired` or `stopped`, or "I don't like these":** say what

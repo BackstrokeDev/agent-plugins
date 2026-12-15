@@ -139,7 +139,15 @@ When `get_campaign_status` shows `step` `awaiting_hero_approval` or
 
 4. **Make the campaign.** Preview `create_campaign` with `brief`, `product_urls`,
    `hero_copy` and any `audiences`, `hero_link_url` and `hero_image_url` the person
-   gave. When you ask the person anything before the options are made, ask about heroes in the same message: "Do you have your own hero
+   gave. **When `tweak_hero` is offered**, ask the hero choice at the start, in the one message with the
+   build questions, and make nothing before the answer: "Which hero do you want? 1. Your own hero image.
+   2. A predictive set: Backstroke makes heroes and scores them for each cohort against your control (the
+   default). 3. One hero made now that you can tweak." Without `start_predictive_set`, option 2 is hero
+   options (the default) instead. Their own image: use it as below. A predictive set: hand off to
+   `predictive-set`. One hero: step 5 calls `generate_hero_images` with `quick_options` true and
+   `max_options` 1; the person may then tweak it, as `predictive-set` says (Tweak a hero), and you never tweak
+   it unasked.
+   Without `tweak_hero`: When you ask the person anything before the options are made, ask about heroes in the same message: "Do you have your own hero
    images? Backstroke also makes hero options and sends each demographic cohort the one it
    predicts it will click. Backstroke draws the headline and button onto the image; if you want photos with no
    words on them, with the headline as normal text in the email under the photo, just say so." When they answer,
@@ -165,7 +173,8 @@ When `get_campaign_status` shows `step` `awaiting_hero_approval` or
 5. **Backstroke hero options, on every campaign.** Right after the apply, call
    `generate_hero_images` with the `campaign_id`, the brief as `description`, and any
    photos the person gave as bases (`base_image_urls`, or `upload_ids`). Keep the
-   `run_id` it returns. Do not ask, and do it even when the person gave their own
+   `run_id` it returns. When `tweak_hero` is offered and the person chose one hero in step 4, add
+   `quick_options` true and `max_options` 1. Do not ask again, and do it even when the person gave their own
    finished heroes: the build waits for the options. Skip it only
    when the person asked for only their own images or one hero for everyone. Backstroke
    draws the campaign's `hero_copy` on each option, and on each photo, so set it before
