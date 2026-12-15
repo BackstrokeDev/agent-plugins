@@ -356,6 +356,8 @@ test("snapshot: tweak_hero lists the Rails output fields and refusal codes, and 
   for (const f of ["next_check", "summary", "comparison", "placement", "tweak_id"]) assert.ok(tw.outputFields.includes(f), f);
   for (const r of ["invalid_request", "editing", "has_email", "replace_required", "tweak_limit", "email_built"]) assert.ok(tw.refusals.includes(r), r);
   assert.ok(!tw.refusals.includes("missing_input"));
+  assert.ok(tw.outputFields.includes("notes"));
+  assert.ok(snap.get_campaign_status.outputFields.includes("tweak_offered"));
   for (const f of ["hero_set", "edit_url", "comparison"]) assert.ok(snap.get_campaign_status.outputFields.includes(f), f);
 });
 
@@ -369,6 +371,7 @@ test("no skill limits tweak_hero to Loop heroes, and the person-facing text neve
   for (const n of ["create-campaign", "predictive-set"]) {
     const s = skillText(n);
     assert.ok(!/loop heroes only/i.test(s), n);
+    assert.ok(!/tweak[^.]{0,60}\bonly (for|on) (a )?(predictive set|loop)/i.test(s), n);
   }
   // predictive-set names the words only to forbid them and in its routing description.
   const cc = skillText("create-campaign");
