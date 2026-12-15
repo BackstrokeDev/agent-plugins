@@ -266,7 +266,7 @@ test("create-campaign approves own heroes at the gate, and a subject pick is not
 test("create-campaign asks which template, unless the brief names one", () => {
   const skill = readFileSync(join(root, "backstroke", "skills", "create-campaign", "SKILL.md"), "utf8").replace(/\s+/g, " ");
   for (const line of [
-    "the hero link, which template to use, and whether they have their own hero images",
+    "the hero link, which template to use, and the hero question of step 4",
     "When the brief names a template, use it and do not ask",
   ]) assert.ok(skill.includes(line), line);
 });
@@ -472,4 +472,15 @@ test("predictive-set: when tweak_hero is offered, the set starts with generate_h
 
 test("predictive-set tweaks a hero only when the set's tweak_offered is true", () => {
   assert.ok(skillText("predictive-set").includes("Offer a tweak only when the set's `hero_set` `tweak_offered` is true; when it is false, give no tweak control."));
+});
+
+test("create-campaign: the summary names the hero question of step 4, and step 4 has two headed cases, flag-on first", () => {
+  const s = skillText("create-campaign");
+  assert.ok(s.includes("and the hero question of step 4 (it differs by account)"));
+  assert.ok(!s.includes("and whether they have their own hero images"));
+  const a = s.indexOf("**A. If `tweak_hero` is in your tools:**"), b = s.indexOf("**B. Otherwise (no `tweak_hero` in your tools):**");
+  assert.ok(a > 0 && b > a);
+  assert.ok(s.slice(a, b).includes(THREE_WAY));
+  assert.ok(!s.slice(a, b).includes("Do you have your own hero images?"));
+  assert.ok(s.slice(b).includes("Do you have your own hero images?"));
 });

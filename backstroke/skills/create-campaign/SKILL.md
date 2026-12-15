@@ -28,7 +28,7 @@ allowed-tools:
 Take one prompt to a built email in Klaviyo, scheduled to send. **Run on by
 yourself.** Fill every gap you can from the brand and the catalog, and ask the person
 only for what you cannot know, in one message: the audience, the hero link, which template to use,
-and whether they have their own hero images. Two steps always wait for the person's explicit yes:
+and the hero question of step 4 (it differs by account). Two steps always wait for the person's explicit yes:
 the push to Klaviyo and the schedule. In review mode, two more steps wait: the hero approval and the email approval. `create_campaign` applies on the person's
 answer to the one message in step 4; if you asked nothing, show the preview and apply only on a yes. When the person asked not to be stopped (step 1), those words are the yes for `create_campaign`, never for the push or the schedule. A built draft is a fine
 place to stop.
@@ -139,7 +139,10 @@ When `get_campaign_status` shows `step` `awaiting_hero_approval` or
 
 4. **Make the campaign.** Preview `create_campaign` with `brief`, `product_urls`,
    `hero_copy` and any `audiences`, `hero_link_url` and `hero_image_url` the person
-   gave. **When `tweak_hero` is offered**, ask the hero choice at the start, in the one message with the
+   gave. Then the hero question, which has two cases. Read the one that fits your tools.
+
+   **A. If `tweak_hero` is in your tools:**
+   **When `tweak_hero` is offered**, ask the hero choice at the start, in the one message with the
    build questions, and make nothing before the answer: "Which hero do you want? 1. Your own hero image.
    2. A predictive set: Backstroke makes heroes and scores them for each cohort against your control (the
    default). 3. One hero made now that you can tweak." Without `start_predictive_set`, option 2 is hero
@@ -148,6 +151,8 @@ When `get_campaign_status` shows `step` `awaiting_hero_approval` or
    `predictive-set`. One hero: step 5 calls `generate_hero_images` with `quick_options` true and
    `max_options` 1; the person may then tweak it, as `predictive-set` says (Tweak a hero), and you never tweak
    it unasked.
+
+   **B. Otherwise (no `tweak_hero` in your tools):**
    Without `tweak_hero`: When you ask the person anything before the options are made, ask about heroes in the same message: "Do you have your own hero
    images? Backstroke also makes hero options and sends each demographic cohort the one it
    predicts it will click. Backstroke draws the headline and button onto the image; if you want photos with no
@@ -161,6 +166,8 @@ When `get_campaign_status` shows `step` `awaiting_hero_approval` or
    first in a hosted sandbox), then pass the `upload_id` it returns: as `upload_id` for a finished hero, in `upload_ids` for a
    photo. To learn which file is which (for example to ask which is the main hero), call
    `request_image_upload` with that `upload_id`.
+
+   **Then, in both cases:**
    To suggest audiences, call `list_audiences` (Klaviyo lists and segments, most used first) and
    let the person confirm or change them in one reply; they may pick more than one.
    When `create_campaign` refuses for audiences, use the names it gives. For the hero

@@ -52,7 +52,21 @@ guess or retry blindly.
 1. **Start only on an explicit ask.** Make a set when the person asked for a predictive
    set (or a Creative Loop), or said yes after hearing the time and that it uses 1 of
    today's sets. Never make one for a plain "make me an email" prompt: that goes to
-   `create-campaign`, which asks the hero question first (below). When they ask for hero images and name neither
+   `create-campaign`, which asks the hero question first (below). The hero question has two cases. Read the one that fits your tools.
+
+   **A. If `tweak_hero` is in your tools:**
+   **When `tweak_hero` is offered**, ask ONE question on the hero, at the start of
+   the campaign, with the build questions: "Which hero do you want? 1. Your own hero image.
+   2. A predictive set: Backstroke makes heroes and scores them for each cohort against
+   your control (the default). 3. One hero made now that you can tweak." Make nothing
+   before the answer, and ask nothing else about hero images. Their own image: hand off to
+   `create-campaign`, which uses it and makes no set. A predictive set: step 2 on. One
+   hero: hand off to `create-campaign`, which calls `generate_hero_images` with
+   `quick_options` true and `max_options` 1. Without `start_predictive_set`, the set is
+   not offered and hero options are the default.
+
+   **B. Otherwise (no `tweak_hero` in your tools):**
+   When they ask for hero images and name neither
    path ("build me some hero images"), ask the one question exactly as the
    `start_predictive_set` description words it, once, and only when that tool is
    available (without it, never mention predictive sets). If you can't see that
@@ -62,15 +76,6 @@ guess or retry blindly.
    have their own hero images, ask that in the same message, not as a second question:
    their own images work with either path (they join the hero options, or one is the
    set's control as `control_image_url`).
-   **When `tweak_hero` is offered**, ask ONE question on the hero instead, at the start of
-   the campaign, with the build questions: "Which hero do you want? 1. Your own hero image.
-   2. A predictive set: Backstroke makes heroes and scores them for each cohort against
-   your control (the default). 3. One hero made now that you can tweak." Make nothing
-   before the answer, and ask nothing else about hero images. Their own image: hand off to
-   `create-campaign`, which uses it and makes no set. A predictive set: step 2 on. One
-   hero: hand off to `create-campaign`, which calls `generate_hero_images` with
-   `quick_options` true and `max_options` 1. Without `start_predictive_set`, the set is
-   not offered and hero options are the default.
 
 2. **Make the draft, without a build.** Call `get_brand_config`. Pick products as
    `create-campaign` does (`find_products`; never out of stock), and write the brief
