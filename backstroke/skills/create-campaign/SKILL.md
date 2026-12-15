@@ -69,11 +69,13 @@ When `get_campaign_status` shows `step` `awaiting_hero_approval` or
   step and do not repeat what it shows.
 - Say the status `step_line` to the person.
 - At the hero gate, if the Backstroke view is open in this chat, it shows the options:
-  say so in one line. Do not list them unless asked. Otherwise show the status
+  say so in one line, and offer to list them here if the person does not see the view.
+  Do not list them unless asked. Otherwise show the status
   `approval.hero_options` as a numbered list, with
   each option's `num`, what it is (its `style`) and its link: the Backstroke view uses
   the same numbers. Add a label from `source`: `backstroke` is "(Backstroke option)",
-  `product_photo` is "(product photo)", `yours` is "Yours". When the status has
+  `product_photo` is "(product photo)", `yours` is "Yours". For example "1. (product
+  photo)", "3. Worn in use (Backstroke option)", "5. Yours". When the status has
   `approval.control_pick`, Backstroke picked the control hero: name it by its option
   number (the `hero_options` entry with that `url`), or by its link when it is not an
   option, and say that the person can pick
@@ -93,13 +95,15 @@ When `get_campaign_status` shows `step` `awaiting_hero_approval` or
   "use Backstroke's picks". The email gate has no `selection`.
 - Never approve on your own.
 - When the person asks in the chat for more heroes and the host shows the Backstroke view,
-  tell them to click More options in the view (in Claude, click Full view first): the new
-  options join the list with new numbers. Do not call `generate_hero_images` for them: each call opens a new view. Where the
+  tell them to click More options in the view (in Claude, click Full view first). It makes
+  one more full run, the new options join the list with new numbers, and they pick from all
+  of them. Do not call `generate_hero_images` for them: each call opens a new view. Where the
   host shows no view (Claude Code, Gemini CLI) or the person cannot see it, call
   `generate_hero_images` again for the same campaign with the same `hero_copy`. A message
   like "Asked Backstroke for more hero options" means the view already started them: do not
-  call it. A message from the view that tells you to call `generate_hero_images` is the
-  person's More options click: call it once, with that `campaign_id`.
+  call `generate_hero_images` for it. A message from the view that tells you to call
+  `generate_hero_images` (the view cannot call it on that host) is the person's More options
+  click: call it once, with that `campaign_id`.
 - While the step is `awaiting_hero_approval`, do not build: the hero approval starts the
   build. So ask every build question (the template too) before `generate_hero_images`,
   never at the hero gate. When the person wants only their own heroes, at the hero gate, call
@@ -113,7 +117,7 @@ When `get_campaign_status` shows `step` `awaiting_hero_approval` or
 ## Goals, in order
 
 1. **Learn the brand.** Call `get_brand_config` so the brief and copy match the
-   brand voice. If the person asks not to
+   brand voice. Ask only for what is missing, all at once. If the person asks not to
    be stopped ("just do it", "do not ask me anything", "run it yourself"), call
    `create_campaign` with `approval_mode`
    `autonomous` and `approval_mode_reason` set to their words. Otherwise leave
@@ -139,7 +143,7 @@ When `get_campaign_status` shows `step` `awaiting_hero_approval` or
    **A. If `tweak_hero` is in your tools:**
    Ask the hero choice at the start, in the one message with the build questions, and make nothing before the answer: "Which hero do you want? 1. Your own hero image.
    2. A predictive set: Backstroke makes heroes and scores them for each cohort against your control (the
-   default). 3. One hero made now that you can tweak." This is the only copy of the question; `predictive-set` never asks it. Without `start_predictive_set`, option 2 is hero options. Their own image (answer 1): use it as below and skip step 5. Build with `only_given_heroes: true`, so a `needs_alternates` or `needs_hero_options` result does not send you to `generate_hero_images`; ask no second hero question. A predictive set (answer 2): pass `build: false`; the set needs a hero link and an audience, so ask now. One hero (answer 3): step 5 makes it.
+   default). 3. One hero made now that you can tweak." This is the only copy of the question; `predictive-set` never asks it. Without `start_predictive_set`, option 2 is hero options (the default) instead. Their own image (answer 1): use it as below and skip step 5. Build with `only_given_heroes: true`, so a `needs_alternates` or `needs_hero_options` result does not send you to `generate_hero_images`; ask no second hero question. A predictive set (answer 2): pass `build: false`; the set needs a hero link and an audience, so ask now. One hero (answer 3): step 5 makes it.
 
    **B. Otherwise (no `tweak_hero` in your tools):**
    Without `tweak_hero`: When you ask the person anything before the options are made, ask about heroes in the same message: "Do you have your own hero
@@ -153,7 +157,8 @@ When `get_campaign_status` shows `step` `awaiting_hero_approval` or
    photo is a base for `generate_hero_images` (step 5), which draws the copy on it. When
    the image is a file, call `request_image_upload` and upload as its text says (no curl
    first in a hosted sandbox), then pass the `upload_id` it returns: as `upload_id` for a finished hero, in `upload_ids` for a
-   photo. To learn which file is which, call `request_image_upload` with that `upload_id`. A predictive set the person asks for: as in A.
+   photo. To learn which file is which (for example to ask which is the main hero), call
+   `request_image_upload` with that `upload_id`. A predictive set the person asks for: as in A.
 
    **Then, in both cases:**
    To suggest audiences, call `list_audiences` (Klaviyo lists and segments, most used first) and
@@ -182,7 +187,7 @@ When `get_campaign_status` shows `step` `awaiting_hero_approval` or
    **Hero options** (every other case): call `generate_hero_images` with the `campaign_id`, the brief as `description`, and any
    photos the person gave as bases (`base_image_urls`, or `upload_ids`). Keep the
    `run_id` it returns. With `tweak_hero` and answer 3, add
-   `quick_options` true and `max_options` 1: the person may then tweak it (`predictive-set`, Tweak a hero). Do it even when the person gave their own
+   `quick_options` true and `max_options` 1: the person may then tweak it (`predictive-set`, Tweak a hero). Do not ask again, and do it even when the person gave their own
    finished heroes: the build waits for the options. Backstroke
    draws the campaign's `hero_copy` on each option, and on each photo, so set it before
    this call. When the person wants the words as text under a photo with no words on it, not on the
@@ -190,7 +195,7 @@ When `get_campaign_status` shows `step` `awaiting_hero_approval` or
    options never used are not. Check
    `get_campaign_status` as its text says until `hero_images` are ready, then follow
    its next step. On a predictive brand, Backstroke sends each demographic cohort the hero it
-   predicts it will click, from the options and the person's heroes. About
+   predicts that demographic cohort will click, from the options and the person's heroes. About
    a control group, say only what the preview or status says. On other brands, keep
    the person's hero and offer the options as other choices; with no hero from the
    person, score the options with `score_hero_generic` and use its `best` (if it is
@@ -229,8 +234,9 @@ When `get_campaign_status` shows `step` `awaiting_hero_approval` or
    `campaign_id` and only the fields that change; `build: true` replaces the built
    email, with any edits made in the builder. When `hero_copy` changes, the options
    still show the old copy: call `generate_hero_images` with the `campaign_id`, the
-   newest `run_id` as `from_run_id` and the new `hero_copy`. It redraws the copy on the
-   same images, for free; keep the new `run_id` it returns. Only the options the person kept are redrawn into the email. The More
+   newest `run_id` as `from_run_id` and the new `hero_copy`. It draws the new copy on the
+   same images, makes no new images and is free; keep the new `run_id` it returns. Never ask the person for new images for a
+   copy change. Only the options the person kept are redrawn into the email. The More
    options button is in the view only at the hero gate. After the hero approval, when the
    person wants more options, call `generate_hero_images` again with the `campaign_id` and
    the same `hero_copy`: the options they kept stay and the new ones fill the free places. When they liked only some, pass those as `alternate_hero_image_urls` first.
@@ -292,7 +298,7 @@ When `get_campaign_status` shows `step` `awaiting_hero_approval` or
    `build: true`. A new first product makes the old hero options wrong: call `generate_hero_images`
    again (a set owns the heroes: `predictive-set` says what to do); with gates the new options wait at
    the hero gate, without gates the build waits for them; skip it for only their own images or one hero
-   for everyone. A changed `hero_copy`: redraw it with `from_run_id` as in step 6. Changed products
+   for everyone (the old product's hero leaves; the build uses theirs or picks one from the new products). A changed `hero_copy`: redraw it with `from_run_id` as in step 6. Changed products
    without gates: call `generate_subject_lines` again (with gates, wait at the email gate). Then preview the
    push again. Apply only on a yes given after the person saw this preview and its
    warnings; if you had no preview when they said yes, preview now, show it, and ask
