@@ -160,7 +160,8 @@ guess or retry blindly.
 ## Tweak a hero
 Only if `tweak_hero` is offered. A tweak changes one photo of a hero in the set, or of the
 one hero made now. The person asks for it ("tweak 2: make the sky darker"); never tweak a
-hero on your own. Use the hero's `number` as `get_campaign_status` lists it. Steps:
+hero on your own. Offer a tweak only when the set's `hero_set` `tweak_offered` is true; when it is false, give no tweak control.
+Use the hero's `number` as `get_campaign_status` lists it. Steps:
 1. **Describe one change.** Call `tweak_hero` with `campaign_id`, `hero`, `action`
    `preview` and `instruction` (one change, 1 to 500 characters). It returns a `tweak_id`.
 2. **Preview.** The change takes about a minute. Check `get_campaign_status` as the text

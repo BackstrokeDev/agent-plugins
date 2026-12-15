@@ -469,3 +469,7 @@ test("predictive-set: when tweak_hero is offered, the set starts with generate_h
   assert.ok(s.includes("Call `start_predictive_set` with the `campaign_id`"));
   assert.ok(s.includes("When `predictive_set.status` is `ready`"));
 });
+
+test("predictive-set tweaks a hero only when the set's tweak_offered is true", () => {
+  assert.ok(skillText("predictive-set").includes("Offer a tweak only when the set's `hero_set` `tweak_offered` is true; when it is false, give no tweak control."));
+});
