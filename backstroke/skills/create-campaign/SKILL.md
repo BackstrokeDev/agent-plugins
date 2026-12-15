@@ -143,7 +143,8 @@ When `get_campaign_status` shows `step` `awaiting_hero_approval` or
    build questions, and make nothing before the answer: "Which hero do you want? 1. Your own hero image.
    2. A predictive set: Backstroke makes heroes and scores them for each cohort against your control (the
    default). 3. One hero made now that you can tweak." Without `start_predictive_set`, option 2 is hero
-   options (the default) instead. Their own image: use it as below. A predictive set: hand off to
+   options (the default) instead. Their own image (answer 1): use it as below and skip step 5: with `tweak_hero`
+   on, `generate_hero_images` without `quick_options` starts a predictive set, which they did not ask for. A predictive set: hand off to
    `predictive-set`. One hero: step 5 calls `generate_hero_images` with `quick_options` true and
    `max_options` 1; the person may then tweak it, as `predictive-set` says (Tweak a hero), and you never tweak
    it unasked.
@@ -192,7 +193,9 @@ When `get_campaign_status` shows `step` `awaiting_hero_approval` or
    with their heroes or one hero, and they can send their own hero to swap in. When the person asks only
    for hero images, names neither hero options nor a predictive set, and `start_predictive_set` is
    available, first ask the one question its description gives and make nothing until they answer; a
-   predictive set goes to `predictive-set`. Never ask it for a campaign prompt: that gets hero options. For hero options with no email, call
+   predictive set goes to `predictive-set`. Never ask it for a campaign prompt: that gets hero options.
+   When `tweak_hero` is offered, both cases ask the three-way question of step 4 instead, and
+   a campaign prompt gets it too. For hero options with no email, call
    `generate_hero_images` without `campaign_id`, then `get_campaign_status` with the
    `run_id`; to use a run's options in an email, pass the chosen option URL as
    `create_campaign` `hero_image_url` and the others as `alternate_hero_image_urls`. Pass `only_given_heroes: true` only when

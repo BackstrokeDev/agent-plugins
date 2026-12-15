@@ -325,9 +325,42 @@ test("predictive-set teaches the tweak_hero steps, the limit relay, and a new se
   assert.ok(s.includes("Nothing in the set changes before this step."));
   assert.ok(s.includes("the original and the edit each beat the control in"));
   assert.ok(s.includes("never tweak a hero on your own"));
-  assert.ok(s.includes("A set allows 10 tweaks. When `tweak_limit` comes back, relay Rails' text as given"));
+  assert.ok(s.includes("When `tweak_limit` comes back, relay the tool's text as given; do not state a number of your own"));
+  assert.ok(!/\b10 tweaks\b|Rails/.test(s));
+  assert.ok(s.includes("When `generate_hero_images` refuses with `predictive_set_exists`"));
   assert.ok(s.includes("starts only on the person's own words"));
   assert.ok(s.includes("`new_set` true only after that yes"));
+});
+
+test("the score step waits for needs_choice and reads the numbers from the hero's tweak in the status", () => {
+  const s = skillText("predictive-set");
+  assert.ok(s.includes("The result says `scoring` and carries no numbers."));
+  assert.ok(s.includes("until the hero's `tweak` `status` is `needs_choice`"));
+  assert.ok(s.includes("its `tweak` `comparison` has the cohorts the original and the edit each beat the control in"));
+  assert.ok(s.includes("do not call `choose` before `needs_choice`"));
+  assert.ok(s.includes("holds the `tweak_id`, its `status` and the changed photo as `edit_url`"));
+});
+
+test("create-campaign: answer 1 (own image) skips step 5, and the bare hero ask gets the three-way question too", () => {
+  const s = skillText("create-campaign");
+  assert.ok(s.includes("Their own image (answer 1): use it as below and skip step 5"));
+  assert.ok(s.includes("both cases ask the three-way question of step 4 instead, and a campaign prompt gets it too"));
+  assert.ok(skillText("predictive-set").includes("Their own image: hand off to `create-campaign`, which uses it and makes no set."));
+});
+
+test("snapshot: tweak_hero lists the Rails output fields and refusal codes, and the status carries the tweak subfields", () => {
+  const snap = JSON.parse(readFileSync(join(root, "backstroke", "schema", "tools-snapshot.json"), "utf8")).tools;
+  const tw = snap.tweak_hero;
+  for (const f of ["next_check", "summary", "comparison", "placement", "tweak_id"]) assert.ok(tw.outputFields.includes(f), f);
+  for (const r of ["invalid_request", "editing", "has_email", "replace_required", "tweak_limit", "email_built"]) assert.ok(tw.refusals.includes(r), r);
+  assert.ok(!tw.refusals.includes("missing_input"));
+  for (const f of ["hero_set", "edit_url", "comparison"]) assert.ok(snap.get_campaign_status.outputFields.includes(f), f);
+});
+
+test("changelog 0.11.0 says the hero question and tweaks are only for accounts that have them", () => {
+  const c = readFileSync(join(root, "CHANGELOG.md"), "utf8").split("## 0.10.0")[0];
+  assert.ok(/only on accounts that have tweaks\s+turned on/.test(c));
+  assert.ok(/the default when Backstroke can make\s+one/.test(c));
 });
 
 test("no skill limits tweak_hero to Loop heroes, and the person-facing text never says loop", () => {

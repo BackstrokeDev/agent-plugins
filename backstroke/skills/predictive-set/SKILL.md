@@ -56,19 +56,20 @@ guess or retry blindly.
    `start_predictive_set` description words it, once, and only when that tool is
    available (without it, never mention predictive sets). If you can't see that
    description, ask whether they want hero options or a predictive set, which takes
-   several minutes and uses one of today's sets. Their answer is the ask.
+   several minutes and uses one of today's sets. Their answer is the ask. Hero options
+   → hand off to `create-campaign`. Without `tweak_hero`: if the person has not yet been asked whether they
+   have their own hero images, ask that in the same message, not as a second question:
+   their own images work with either path (they join the hero options, or one is the
+   set's control as `control_image_url`).
    **When `tweak_hero` is offered**, ask ONE question on the hero instead, at the start of
    the campaign, with the build questions: "Which hero do you want? 1. Your own hero image.
    2. A predictive set: Backstroke makes heroes and scores them for each cohort against
    your control (the default). 3. One hero made now that you can tweak." Make nothing
-   before the answer. Their own image: hand off to `create-campaign`. A predictive set:
-   step 2 on. One hero: hand off to `create-campaign`, which calls `generate_hero_images`
-   with `quick_options` true and `max_options` 1. Without `start_predictive_set`, the set
-   is not offered and hero options are the default. Hero options
-   → hand off to `create-campaign`. If the person has not yet been asked whether they
-   have their own hero images, ask that in the same message, not as a second question:
-   their own images work with either path (they join the hero options, or one is the
-   set's control as `control_image_url`).
+   before the answer, and ask nothing else about hero images. Their own image: hand off to
+   `create-campaign`, which uses it and makes no set. A predictive set: step 2 on. One
+   hero: hand off to `create-campaign`, which calls `generate_hero_images` with
+   `quick_options` true and `max_options` 1. Without `start_predictive_set`, the set is
+   not offered and hero options are the default.
 
 2. **Make the draft, without a build.** Call `get_brand_config`. Pick products as
    `create-campaign` does (`find_products`; never out of stock), and write the brief
@@ -155,18 +156,25 @@ one hero made now. The person asks for it ("tweak 2: make the sky darker"); neve
 hero on your own. Use the hero's `number` as `get_campaign_status` lists it. Steps:
 1. **Describe one change.** Call `tweak_hero` with `campaign_id`, `hero`, `action`
    `preview` and `instruction` (one change, 1 to 500 characters). It returns a `tweak_id`.
-2. **Preview.** When the changed photo is ready, show the person its `url` as a link.
-   You cannot see it: do not describe it.
-3. **Score.** Call `tweak_hero` with `action` `score` and the `tweak_id`. When it is
-   scored, say how many cohorts the original and the edit each beat the control in (the
-   result gives both numbers), then ask which to use.
+2. **Preview.** The change takes about a minute. Check `get_campaign_status` as the text
+   says. The hero's `tweak` field (in `hero_set`, under `heroes`) holds the `tweak_id`, its
+   `status` and the changed photo as `edit_url`. When the photo is ready, show the person
+   `edit_url` as a link. You cannot see it: do not describe it. For the one hero made now,
+   `edit_url` is empty until step 3 makes it.
+3. **Score.** Call `tweak_hero` with `action` `score` and the `tweak_id`. The result says
+   `scoring` and carries no numbers. Check `get_campaign_status` as the text says until the
+   hero's `tweak` `status` is `needs_choice`. Then its `tweak` `comparison` has the cohorts
+   the original and the edit each beat the control in. Say both numbers, show the
+   `edit_url` photo if you have not, and ask which to use. Never guess the numbers, and
+   do not call `choose` before `needs_choice`.
 4. **The person chooses.** Call `tweak_hero` with `action` `choose`, the `tweak_id` and
    `choice` `edit` (use the edit) or `original` (keep the original). Nothing in the set
    changes before this step.
 
-A set allows 10 tweaks. When `tweak_limit` comes back, relay Rails' text as given; do not
-state a limit of your own. Follow every other refusal's message. A tweak never starts a
-predictive set.
+A set allows a limited number of tweaks. When `tweak_limit` comes back, relay the tool's
+text as given; do not state a number of your own. When `generate_hero_images` refuses with
+`predictive_set_exists`, follow its message: offer a tweak, and a new set only if the
+person asks. Follow every other refusal's message. A tweak never starts a predictive set.
 
 **A new set** starts only on the person's own words ("make a new set"), never because a
 tweak failed or the limit is reached: call `generate_hero_images` with `new_set` true

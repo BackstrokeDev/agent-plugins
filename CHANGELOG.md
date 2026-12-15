@@ -6,13 +6,14 @@ so every release is a chance to discover what you can now do (a new capability i
 invisible until someone names it).
 
 ## 0.11.0
-- **The agent asks one question about your hero at the start**: your own hero image, a predictive
-  set (Backstroke makes heroes and scores them for each cohort against your control; the default),
-  or one hero made now that you can tweak. It makes nothing before you answer.
+- **The agent asks one question about your hero at the start** (only on accounts that have tweaks
+  turned on; other accounts see no change): your own hero image, a predictive set (Backstroke makes
+  heroes and scores them for each cohort against your control; the default when Backstroke can make
+  one), or one hero made now that you can tweak. It makes nothing before you answer.
 - **Tweak a hero**: ask for one change to a hero ("tweak 2: make the sky darker"). The agent shows
   the changed photo, scores it, and tells you how many cohorts the original and the edit each beat
   your control in. You choose the edit or the original; nothing changes before you choose. It works
-  on the heroes of a predictive set and on the one hero. A set allows 10 tweaks. The agent only
+  on the heroes of a predictive set and on the one hero. A set allows a limited number of tweaks. The agent only
   tweaks when you ask, and it starts a new predictive set only on your yes.
 
 ## 0.10.0
