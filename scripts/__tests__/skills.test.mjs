@@ -345,6 +345,8 @@ test("create-campaign: answer 1 (own image) skips step 5, and the bare hero ask 
   const s = skillText("create-campaign");
   assert.ok(s.includes("Their own image (answer 1): use it as below and skip step 5"));
   assert.ok(s.includes("both cases ask the three-way question of step 4 instead, and a campaign prompt gets it too"));
+  assert.ok(s.includes("Build with `only_given_heroes: true`, so a `needs_alternates` or `needs_hero_options` result does not send you to `generate_hero_images`; ask no second hero question."));
+  assert.ok(s.includes("only when the person says to use only their own images (answer 1 of the hero question says it)"));
   assert.ok(skillText("predictive-set").includes("Their own image: hand off to `create-campaign`, which uses it and makes no set."));
 });
 

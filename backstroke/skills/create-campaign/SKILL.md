@@ -144,7 +144,7 @@ When `get_campaign_status` shows `step` `awaiting_hero_approval` or
    2. A predictive set: Backstroke makes heroes and scores them for each cohort against your control (the
    default). 3. One hero made now that you can tweak." Without `start_predictive_set`, option 2 is hero
    options (the default) instead. Their own image (answer 1): use it as below and skip step 5: with `tweak_hero`
-   on, `generate_hero_images` without `quick_options` starts a predictive set, which they did not ask for. A predictive set: hand off to
+   on, `generate_hero_images` without `quick_options` starts a predictive set, which they did not ask for. Build with `only_given_heroes: true`, so a `needs_alternates` or `needs_hero_options` result does not send you to `generate_hero_images`; ask no second hero question. A predictive set: hand off to
    `predictive-set`. One hero: step 5 calls `generate_hero_images` with `quick_options` true and
    `max_options` 1; the person may then tweak it, as `predictive-set` says (Tweak a hero), and you never tweak
    it unasked.
@@ -199,7 +199,7 @@ When `get_campaign_status` shows `step` `awaiting_hero_approval` or
    `generate_hero_images` without `campaign_id`, then `get_campaign_status` with the
    `run_id`; to use a run's options in an email, pass the chosen option URL as
    `create_campaign` `hero_image_url` and the others as `alternate_hero_image_urls`. Pass `only_given_heroes: true` only when
-   the person says to use only their own images, `alternate_hero_image_urls: []`
+   the person says to use only their own images (answer 1 of the hero question says it), `alternate_hero_image_urls: []`
    only when they ask for one hero for everyone, and `control_group: false` only
    when they ask for no control group; once they ask, pass it on every later
    `create_campaign` call, including the build after the options. Never answer "drop
