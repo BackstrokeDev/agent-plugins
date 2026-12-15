@@ -296,26 +296,26 @@ test("predictive-set asks the own-hero question with the options-or-set question
   assert.ok(skill.includes("whether they have their own hero images, ask that in the same message, not as a second question"));
 });
 
-test("create-campaign asks options-or-set on a bare hero ask, never on a campaign prompt, and hands off to predictive-set", () => {
-  const skill = readFileSync(join(root, "backstroke", "skills", "create-campaign", "SKILL.md"), "utf8").replace(/\s+/g, " ");
-  assert.ok(skill.includes("first ask the one question its description gives and make nothing until they answer"));
-  assert.ok(skill.includes("Never ask it for a campaign prompt: that gets hero options."));
-  assert.ok(skill.includes("picks it when asked → `predictive-set`"));
+test("without tweak_hero, predictive-set owns the bare hero ask and never offers a set for a campaign prompt; create-campaign hands over a started set", () => {
+  const ps = readFileSync(join(root, "backstroke", "skills", "predictive-set", "SKILL.md"), "utf8").replace(/\s+/g, " ");
+  assert.ok(ps.includes("Without `tweak_hero`: never for a plain \"make me an email\" prompt (it gets hero options in `create-campaign`)"));
+  const cc = readFileSync(join(root, "backstroke", "skills", "create-campaign", "SKILL.md"), "utf8").replace(/\s+/g, " ");
+  assert.ok(cc.includes("→ `predictive-set` at \"Show and approve the set\""));
+  assert.ok(ps.includes("\"Show and approve the set\""));
 });
 
 const skillText = (n) => readFileSync(join(root, "backstroke", "skills", n, "SKILL.md"), "utf8").replace(/\s+/g, " ");
 const THREE_WAY = "Which hero do you want? 1. Your own hero image. 2. A predictive set: Backstroke makes heroes and scores them for each cohort against your control (the default). 3. One hero made now that you can tweak.";
 
-test("both skills ask ONE three-way hero question at the start, only when tweak_hero is offered", () => {
-  for (const n of ["create-campaign", "predictive-set"]) {
-    const s = skillText(n);
-    assert.ok(s.includes(THREE_WAY), n);
-    assert.ok(s.includes("**When `tweak_hero` is offered**, ask"), n);
-    assert.ok(s.includes("Make nothing before the answer") || s.includes("make nothing before the answer"), n);
-    assert.ok(s.includes("`quick_options` true and `max_options` 1"), n);
-  }
-  assert.ok(skillText("create-campaign").includes("step 5 calls `generate_hero_images` with `quick_options` true and `max_options` 1"));
-  assert.ok(skillText("create-campaign").includes("add `quick_options` true and `max_options` 1"));
+test("ONE skill owns the three-way hero question: create-campaign asks it, predictive-set never does", () => {
+  const cc = skillText("create-campaign");
+  assert.ok(cc.includes(THREE_WAY));
+  assert.equal(cc.split(THREE_WAY).length, 2);
+  assert.ok(cc.includes("make nothing before the answer"));
+  assert.ok(cc.includes("add `quick_options` true and `max_options` 1"));
+  const ps = skillText("predictive-set");
+  assert.ok(!ps.includes("Which hero do you want?"));
+  assert.ok(ps.includes("`create-campaign` owns the draft, the hero question and the start"));
 });
 
 test("predictive-set teaches the tweak_hero steps, the limit relay, and a new set only on the person's yes", () => {
@@ -344,10 +344,10 @@ test("the score step waits for needs_choice and reads the numbers from the hero'
 test("create-campaign: answer 1 (own image) skips step 5, and the bare hero ask gets the three-way question too", () => {
   const s = skillText("create-campaign");
   assert.ok(s.includes("Their own image (answer 1): use it as below and skip step 5"));
-  assert.ok(s.includes("both cases ask the three-way question of step 4 instead, and a campaign prompt gets it too"));
+  assert.ok(s.includes("(with `tweak_hero`, ask step 4's question first)"));
+  assert.ok(s.includes("This is the only copy of the question; `predictive-set` never asks it."));
   assert.ok(s.includes("Build with `only_given_heroes: true`, so a `needs_alternates` or `needs_hero_options` result does not send you to `generate_hero_images`; ask no second hero question."));
   assert.ok(s.includes("only when the person says to use only their own images (answer 1 of the hero question says it)"));
-  assert.ok(skillText("predictive-set").includes("Their own image: hand off to `create-campaign`, which uses it and makes no set."));
 });
 
 test("snapshot: tweak_hero lists the Rails output fields and refusal codes, and the status carries the tweak subfields", () => {
@@ -457,17 +457,21 @@ test("create-campaign: a request not to be stopped is the yes for the draft only
   assert.match(body, /A yes to an earlier step, or "just do it", is not that yes\./);
 });
 
-test("predictive-set: when tweak_hero is offered, the set starts with generate_hero_images and reads hero_set", () => {
+test("create-campaign starts the set once (generate_hero_images with tweak_hero, start_predictive_set without); predictive-set reads hero_set and has no draft or second start", () => {
+  const cc = skillText("create-campaign");
+  assert.ok(cc.includes("With `tweak_hero`, call `generate_hero_images` once with the `campaign_id` and `chosen_by` person (no `quick_options`)"));
+  assert.ok(cc.includes("Without `tweak_hero`, call `start_predictive_set` with the `campaign_id`"));
   const raw = readFileSync(join(root, "backstroke", "skills", "predictive-set", "SKILL.md"), "utf8");
   const s = raw.replace(/\s+/g, " ");
   assert.match(raw.split("---")[1], /^\s+- generate_hero_images$/m);
-  assert.ok(s.includes("**When `tweak_hero` is offered**, never call `start_predictive_set`"));
-  assert.ok(s.includes("call `generate_hero_images` with the `campaign_id` and `chosen_by` person"));
+  assert.ok(!/build: false|Make the draft|get_brand_config|find_products|list_audiences/.test(raw));
+  assert.ok(s.includes("Never draft, and never start a second set"));
   assert.ok(s.includes("**When `tweak_hero` is offered**, read `hero_set`"));
   assert.ok(s.includes("approve with the tool `hero_set` `approve_with` names"));
-  // Flag-off steps stay as they are.
-  assert.ok(s.includes("Call `start_predictive_set` with the `campaign_id`"));
   assert.ok(s.includes("When `predictive_set.status` is `ready`"));
+  // One wait rule, owned by predictive-set; create-campaign does not wait for a set.
+  assert.ok(s.includes("Do not keep polling in chat"));
+  assert.ok(cc.includes("Do not wait here"));
 });
 
 test("predictive-set tweaks a hero only when the set's tweak_offered is true", () => {

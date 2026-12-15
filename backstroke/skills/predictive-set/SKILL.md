@@ -2,16 +2,13 @@
 name: predictive-set
 description: >-
   Use when a marketer asks for a predictive set, a Creative Loop, or finished heroes
-  with their headline on them, scored for every cohort against their control.
-  Makes a draft, has Backstroke make the set, lets the person pick heroes by number,
-  adds the set on a yes and builds the email; or comes back to see their heroes
-  ("show my heroes"). Not for a plain "make me an email" prompt: that is
-  create-campaign.
+  with their headline on them, scored for every cohort against their control, or when
+  create-campaign hands over a started set. Waits for the set, lets the person pick
+  heroes by number, adds the set on a yes and hands back to create-campaign to build
+  the email; or comes back to see their heroes ("show my heroes"). The campaign, the
+  hero question and the start of the set belong to create-campaign.
 hosts: [all]
 allowed-tools:
-  - get_brand_config
-  - find_products
-  - list_audiences
   - create_campaign
   - start_predictive_set
   - generate_hero_images
@@ -23,9 +20,11 @@ allowed-tools:
 
 A predictive set is finished heroes, with the campaign's headline on them, each scored
 for every cohort against the person's control. Backstroke keeps the ones predicted to
-do best and sends each cohort its best hero. Take the person from their ask to a built
-email with the set on it. Making a set takes minutes and uses one of the brand's
-predictive sets for the day, so it starts only when the person asked for it.
+do best and sends each cohort its best hero. This playbook takes the person from a
+started set to the set added on the campaign. `create-campaign` owns the draft, the hero
+question and the start. Making a set takes minutes and uses one of the brand's
+predictive sets for the day, so it starts only when the person asked for it, or chose
+it in the hero question.
 
 **Words.** Say "predictive set", "cohort" and "control group". Never say "Creative
 Loop", "loop", "run" (as a noun) or "holdout" to the person. Show each hero's
@@ -47,68 +46,38 @@ with the same arguments plus that `fingerprint`. `stale_preview` means something
 changed: preview again. Every refusal's message says the next step: follow it; do not
 guess or retry blindly.
 
+## Where you start
+- **From `create-campaign`** (its step 5 started the set): "Show and approve the set". Go to
+  step 1. Never draft, and never start a second set.
+- **"Show my heroes"**, or a person who comes back: go to step 1. Without a `campaign_id`,
+  call `get_campaign_status` with the draft's `name`, or ask which campaign.
+- **A direct ask for a set with a draft:** start it with the one call of `create-campaign`
+  step 5, only when the person asked for a set, or said yes after hearing the time and that
+  it uses 1 of today's sets. Then step 1.
+- **A direct ask with no draft:** hand to `create-campaign` and say the hero question is
+  answered: answer 2, a predictive set. It owns drafts and does not ask again.
+- Without `tweak_hero`: never for a plain "make me an email" prompt (it gets hero options in
+  `create-campaign`). When they ask for hero images and name neither path ("build me some
+  hero images"), ask the one question exactly as the
+  `start_predictive_set` description words it, once, and only when that tool is
+  available (without it, never mention predictive sets). If you can't see that
+  description, ask whether they want hero options or a predictive set, which takes
+  several minutes and uses one of today's sets. Their answer is the ask. Hero options
+  → hand off to `create-campaign`. If the person has not yet been asked whether they
+  have their own hero images, ask that in the same message, not as a second question:
+  their own images work with either path (they join the hero options, or one is the
+  set's control as `control_image_url`).
+
 ## Goals, in order
 
-1. **Start only on an explicit ask.** Make a set when the person asked for a predictive
-   set (or a Creative Loop), or said yes after hearing the time and that it uses 1 of
-   today's sets. Never make one for a plain "make me an email" prompt: that goes to
-   `create-campaign`, which asks the hero question first (below). The hero question has two cases. Read the one that fits your tools.
+1. **Wait for the set.** Call `get_campaign_status` with the `campaign_id` and
+   `wait_seconds` as `next_check` says, while it is there. When the status hands back (no
+   `next_check`, still making it), tell the person the time left and that the panel
+   updates by itself, and that they can say "show my heroes" (without `tweak_hero`:
+   when they get the email). Do not keep polling in chat. When the status says to come
+   back later, say so and stop.
 
-   **A. If `tweak_hero` is in your tools:**
-   **When `tweak_hero` is offered**, ask ONE question on the hero, at the start of
-   the campaign, with the build questions: "Which hero do you want? 1. Your own hero image.
-   2. A predictive set: Backstroke makes heroes and scores them for each cohort against
-   your control (the default). 3. One hero made now that you can tweak." Make nothing
-   before the answer, and ask nothing else about hero images. Their own image: hand off to
-   `create-campaign`, which uses it and makes no set. A predictive set: step 2 on. One
-   hero: hand off to `create-campaign`, which calls `generate_hero_images` with
-   `quick_options` true and `max_options` 1. Without `start_predictive_set`, the set is
-   not offered and hero options are the default.
-
-   **B. Otherwise (no `tweak_hero` in your tools):**
-   When they ask for hero images and name neither
-   path ("build me some hero images"), ask the one question exactly as the
-   `start_predictive_set` description words it, once, and only when that tool is
-   available (without it, never mention predictive sets). If you can't see that
-   description, ask whether they want hero options or a predictive set, which takes
-   several minutes and uses one of today's sets. Their answer is the ask. Hero options
-   → hand off to `create-campaign`. Without `tweak_hero`: if the person has not yet been asked whether they
-   have their own hero images, ask that in the same message, not as a second question:
-   their own images work with either path (they join the hero options, or one is the
-   set's control as `control_image_url`).
-
-2. **Make the draft, without a build.** Call `get_brand_config`. Pick products as
-   `create-campaign` does (`find_products`; never out of stock), and write the brief
-   and `hero_copy` (headline, subheadline, button text); the person's own copy goes in
-   word for word. The set needs a hero link and the draft needs an audience. Use what
-   the person named; otherwise ask both in one message: suggest a page ("Link the
-   heroes to [the featured product page], or another page?") and an audience from
-   `list_audiences` (most used first) to confirm or change. Use them only after a yes.
-   Ask which template to use in the same message, unless the brief names one, and set
-   `approval_mode` only as `create-campaign` says.
-   Preview `create_campaign` with `build: false`, `hero_copy`, `hero_link_url`,
-   `audiences` and the rest, then apply. With an existing draft, pass its
-   `campaign_id` and only what changes.
-
-3. **Start the set.** **When `tweak_hero` is offered**, never call `start_predictive_set`: call
-   `generate_hero_images` with the `campaign_id` and `chosen_by` person (no `quick_options`), and tell the
-   person what its `tell_person` and `estimate` say. Without `tweak_hero`: Call `start_predictive_set` with the `campaign_id` (add
-   `control_image_url` only when the person gives their own control image). It starts
-   at once. Tell the person: the draft's name; the time from `estimate`
-   (`low_minutes` to `high_minutes`); that it used 1 of their predictive sets for
-   today, and how many are left from `sets_left_today`; that Backstroke emails them
-   when the set is ready (the email's button opens the set in Backstroke); and that
-   they can stay, or come back to chat and just say "show my heroes". Pass on any
-   `warnings`. A refusal costs no set: do what it says.
-
-4. **Check once or twice, then hand back.** Call `get_campaign_status` with the
-   `campaign_id` and `wait_seconds` from `next_check`, once or twice. Still making it?
-   Hand back: "Say 'show my heroes' when you get the email." When the status says to
-   come back later, say so and stop. When the person comes back without the
-   `campaign_id`, call `get_campaign_status` with the draft's `name`, or ask which
-   campaign.
-
-5. **Show the set by number.** **When `tweak_hero` is offered**, read `hero_set` (its `status`,
+2. **Show the set by number.** **When `tweak_hero` is offered**, read `hero_set` (its `status`,
    and each hero's `number`, `kind`, `share`, `cohorts`, `url` and `hero_id`), not `predictive_set`:
    it has no `set_label` or `verdict_headline`, so name each hero by the words of the status text.
    Without `tweak_hero`: When `predictive_set.status` is `ready`, lead with its
@@ -119,22 +88,22 @@ guess or retry blindly.
    them?"); on a yes, call `get_campaign_status` with `include: 'available'`. Their
    numbers continue the list. The person picks by number ("drop 4 and 6", "add 9"). If
    they describe a hero instead, say you can't see the images and ask for its number.
-   "Looks good" means the set exactly as returned; it still goes to step 6's preview
+   "Looks good" means the set exactly as returned; it still goes to step 3's preview
    and needs a yes there. When `added` is true, the set is already the campaign's
-   hero: go to step 7, and do not preview the add again.
+   hero: go to step 4, and do not preview the add again.
    **Control ranked top** (`control_ranked_top` is true): say the status's lines as
    given, with its sentence that the control ranked in the top two and, when it says so,
    that these heroes are picks, not predicted winners. Then offer the status's choices in
    the order it gives them; never reorder them. Most sets lead with the set: add the set
-   (step 6), then keep the control for everyone (`create_campaign` with `campaign_id`,
+   (step 3), then keep the control for everyone (`create_campaign` with `campaign_id`,
    the `hero_image_url` the status names, `build: true`, `only_given_heroes: true`, then
-   on through steps 7 and 8). When `verdict_kind` is `keep_control`, the status keeps the
+   step 4). When `verdict_kind` is `keep_control`, the status keeps the
    control as the default send and offers the set second; follow that order.
 
    **No cohort gets a hero from the set** (the status says so): do not preview the add.
    Offer the ways on it lists, in its order.
 
-6. **Preview the add, then wait for a yes.** **When `tweak_hero` is offered**, approve with the tool
+3. **Preview the add, then wait for a yes.** **When `tweak_hero` is offered**, approve with the tool
    `hero_set` `approve_with` names; `run_id` is optional. Preview `add_set_to_campaign` with the
    `run_id`, `campaign_id` and `hero_ids`: the `hero_id` of each chosen number. Then say, from the preview: its `verdict_headline`, and its opt-in line when there is one
    (the control stays the default send); its control-ranked-top line when there is one; each hero's number and label as it gives them, and how many; any hero
@@ -143,24 +112,18 @@ guess or retry blindly.
    hero, when it says so, and which image becomes the control again and which hero is
    not used, when it names them; and the control group line exactly as given. End with "Add the
    set to [campaign]?" Apply with the `fingerprint` only on a yes given after this
-   preview. A yes from before the preview, or to the set in step 5, is not that yes:
+   preview. A yes from before the preview, or to the set in step 2, is not that yes:
    show the preview and ask. If the person changes the picks, preview again. To turn
-   the control group off, pass `control_group: false` on the build in step 7.
+   the control group off, pass `control_group: false` on the build.
 
-7. **Build.** As the result says, preview and apply `create_campaign` with the
-   `campaign_id` and `build: true`. Check `get_campaign_status` as its text says until
-   `step` is `built` or `awaiting_email_approval`, then give the `app_url`.
-
-8. **Email approval, subject lines and push.** Continue with `create-campaign` from
-   its wait for the build: the email approval when the status asks for it (its Approval
-   gates), then its Backstroke predictive subject lines, recap and push steps, then its
-   schedule step. Skip its hero options step and its hero approval: the set is this
-   email's heroes, and the person approved it in step 6. The push and the schedule each need the
-   person's yes, as that skill says. For the heroes in the recap, say what the status
-   gives. If the first product changes after the set was added, the set shows the old
-   product: do not call `generate_hero_images` (it is refused while a set owns the
-   hero), and offer a new draft with a new predictive set, or removing the set in
-   Backstroke and then hero options through `create-campaign`.
+4. **Hand back at the build.** Go on with `create-campaign` at its step 6 (the build), then its
+   email approval, Backstroke predictive subject lines, recap, push and schedule steps. Skip
+   its hero options and hero approval: the set is this email's heroes, and the person approved
+   it in step 3. The push and the schedule each need the person's yes, as that skill says.
+   For the heroes in the recap, say what the status gives. If the first product changes after
+   the set was added, the set shows the old product: do not call `generate_hero_images` (it is
+   refused while a set owns the hero), and offer a new draft with a new predictive set, or
+   removing the set in Backstroke and then hero options through `create-campaign`.
 
 ## Tweak a hero
 Only if `tweak_hero` is offered. A tweak changes one photo of a hero in the set, or of the
@@ -199,12 +162,12 @@ only after that yes.
   fresh yes; uses one of today's); switch to hero options (hand off to
   `create-campaign`); or keep the control: `create_campaign` with `campaign_id`, the
   `hero_image_url` the status names, `build: true`, `only_given_heroes: true`, then
-  steps 7 and 8. For `emptied`, say the
+  step 4. For `emptied`, say the
   heroes the status counts can be added back in Backstroke. When `control_ranked_top` is
   true, lead with the status's control line and offer its ways on in its order: keeping
   the control comes first.
 - **`loop_pending`** on a build (or a hero-options refusal while a set is being made):
-  wait for the set as in step 4. In chat, approving the set is steps 5 and 6
+  wait for the set as in step 1. In chat, approving the set is steps 2 and 3
   (`add_set_to_campaign`), and hero options hand off to `create-campaign`. Pass
   `only_given_heroes: true` only when the person chooses to keep the control or build
   with just their own heroes.
