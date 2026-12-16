@@ -461,6 +461,9 @@ test("create-campaign starts the set once (generate_hero_images with tweak_hero,
   const cc = skillText("create-campaign");
   assert.ok(cc.includes("With `tweak_hero`, call `generate_hero_images` once with the `campaign_id` and `chosen_by` person (no `quick_options`)"));
   assert.ok(cc.includes("Without `tweak_hero`, call `start_predictive_set` with the `campaign_id`"));
+  // Adam #23: a start that fell back stays on the hero-options path, and no other options call starts a set.
+  assert.ok(cc.includes("`hero_lab` means the set could not start and Backstroke made hero options instead."));
+  assert.ok(cc.includes("With `tweak_hero`, every hero-options call for a campaign adds `quick_options` true: this one, More options, a retry and the call after the hero approval."));
   const raw = readFileSync(join(root, "backstroke", "skills", "predictive-set", "SKILL.md"), "utf8");
   const s = raw.replace(/\s+/g, " ");
   assert.match(raw.split("---")[1], /^\s+- generate_hero_images$/m);

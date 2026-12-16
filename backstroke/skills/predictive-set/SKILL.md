@@ -104,7 +104,8 @@ guess or retry blindly.
    Offer the ways on it lists, in its order.
 
 3. **Preview the add, then wait for a yes.** **When `tweak_hero` is offered**, approve with the tool
-   `hero_set` `approve_with` names; `run_id` is optional. Preview `add_set_to_campaign` with the
+   `hero_set` `approve_with` names; `run_id` is optional. A `hero_set` whose `generator` is `hero_lab` is hero options:
+   approve it at the hero gate as `create-campaign` says, not here. Preview `add_set_to_campaign` with the
    `run_id`, `campaign_id` and `hero_ids`: the `hero_id` of each chosen number. Then say, from the preview: its `verdict_headline`, and its opt-in line when there is one
    (the control stays the default send); its control-ranked-top line when there is one; each hero's number and label as it gives them, and how many; any hero
    `left_out` (it would get no cohort); its control line as given (where the control
@@ -136,7 +137,7 @@ Use the hero's `number` as `get_campaign_status` lists it. Steps:
    says. The hero's `tweak` field (in `hero_set`, under `heroes`) holds the `tweak_id`, its
    `status` and the changed photo as `edit_url`. When the photo is ready, show the person
    `edit_url` as a link. You cannot see it: do not describe it. For the one hero made now,
-   `edit_url` is empty until step 3 makes it.
+   `edit_url` is empty until step 3 draws the words on it: show `tweak.preview_url` (the changed photo) as the link before then.
 3. **Score.** Call `tweak_hero` with `action` `score` and the `tweak_id`. The result says
    `scoring` and carries no numbers. Check `get_campaign_status` as the text says until the
    hero's `tweak` `status` is `needs_choice`. Then its `tweak` `comparison` has the cohorts

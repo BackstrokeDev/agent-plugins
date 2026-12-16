@@ -15,7 +15,7 @@ invisible until someone names it).
   your control in. You choose the edit or the original; nothing changes before you choose. It works
   on the heroes of a predictive set and on the one hero. A set allows a limited number of tweaks. The agent only
   tweaks when you ask, and it starts a new predictive set only on your yes.
-- **Predictive sets on accounts with tweaks**: the agent makes the set the same way as your hero options and reads the one hero set, so it names each hero by what Backstroke says.
+- **When a predictive set cannot start**: you get hero options at once, and the agent tells you why the set did not start.
 
 ## 0.10.0
 - **Subject lines and Klaviyo campaigns come back named the same way everywhere**: subject line

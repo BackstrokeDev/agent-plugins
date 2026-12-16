@@ -180,11 +180,15 @@ When `get_campaign_status` shows `step` `awaiting_hero_approval` or
    person what the result's `tell_person` and `estimate` say. Without `tweak_hero`, tell them: the draft's name;
    `low_minutes` to `high_minutes` from `estimate`; that it used 1 of today's sets, and `sets_left_today`;
    that Backstroke emails them when the set is ready; that they can come back and say "show my heroes";
-   and any `warnings`. A refusal costs no set: do what it says. Then go to `predictive-set` at
+   and any `warnings`. A refusal costs no set: do what it says. With `tweak_hero`, read the result's `generator`:
+   `hero_lab` means the set could not start and Backstroke made hero options instead. Tell the person the result's
+   first line (it says why), then continue with Hero options below from the status check. Otherwise go to `predictive-set` at
    "Show and approve the set". It owns the wait, the approval and the add, and hands back to step 6.
    Do not wait here; skip the hero options below and the hero approval.
 
-   **Hero options** (every other case): call `generate_hero_images` with the `campaign_id`, the brief as `description`, and any
+   **Hero options** (every other case). With `tweak_hero`, every hero-options call for a campaign adds `quick_options`
+   true: this one, More options, a retry and the call after the hero approval. Only the predictive set start leaves it out.
+   Call `generate_hero_images` with the `campaign_id`, the brief as `description`, and any
    photos the person gave as bases (`base_image_urls`, or `upload_ids`). Keep the
    `run_id` it returns. With `tweak_hero` and answer 3, add
    `quick_options` true and `max_options` 1: the person may then tweak it (`predictive-set`, Tweak a hero). Do not ask again, and do it even when the person gave their own
@@ -193,7 +197,7 @@ When `get_campaign_status` shows `step` `awaiting_hero_approval` or
    this call. When the person wants the words as text under a photo with no words on it, not on the
    image, or their finished hero has no words on it, pass `copy_on_hero: false` (some brands default to it). The heroes the email sends are saved to the person's Hero Lab library;
    options never used are not. Check
-   `get_campaign_status` as its text says until `hero_images` are ready, then follow
+   `get_campaign_status` as its text says until the options are ready (`hero_set` with `tweak_hero`, else `hero_images`), then follow
    its next step. On a predictive brand, Backstroke sends each demographic cohort the hero it
    predicts that demographic cohort will click, from the options and the person's heroes. About
    a control group, say only what the preview or status says. On other brands, keep
