@@ -28,10 +28,9 @@ allowed-tools:
 Take one prompt to a built email in Klaviyo, scheduled to send. **Run on by
 yourself.** Fill every gap you can from the brand and the catalog, and ask the person
 only for what you cannot know, in one message: the audience, the hero link, which template to use,
-and whether they have their own hero images. Two steps always wait for the person's explicit yes:
+and the hero question of step 4 (it differs by account). Two steps always wait for the person's explicit yes:
 the push to Klaviyo and the schedule. In review mode, two more steps wait: the hero approval and the email approval. `create_campaign` applies on the person's
-answer to the one message in step 4; if you asked nothing, show the preview and apply only on a yes. When the person asked not to be stopped (step 1), those words are the yes for `create_campaign`, never for the push or the schedule. A built draft is a fine
-place to stop.
+answer to the one message in step 4; if you asked nothing, show the preview and apply only on a yes. When the person asked not to be stopped (step 1), those words are the yes for `create_campaign`, never for the push or the schedule. A built draft is a fine place to stop.
 
 ## Tell the person what is happening
 - Before the first long step, say the plan and the assumptions you made (products, copy,
@@ -139,7 +138,15 @@ When `get_campaign_status` shows `step` `awaiting_hero_approval` or
 
 4. **Make the campaign.** Preview `create_campaign` with `brief`, `product_urls`,
    `hero_copy` and any `audiences`, `hero_link_url` and `hero_image_url` the person
-   gave. When you ask the person anything before the options are made, ask about heroes in the same message: "Do you have your own hero
+   gave. Then the hero question, which has two cases. Read the one that fits your tools.
+
+   **A. If `tweak_hero` is in your tools:**
+   Ask the hero choice at the start, in the one message with the build questions, and make nothing before the answer: "Which hero do you want? 1. Your own hero image.
+   2. A predictive set: Backstroke makes heroes and scores them for each cohort against your control (the
+   default). 3. One hero made now that you can tweak." This is the only copy of the question; `predictive-set` never asks it. Without `start_predictive_set`, option 2 is hero options (the default) instead. Their own image (answer 1): use it as below and skip step 5. Build with `only_given_heroes: true`, so a `needs_alternates` or `needs_hero_options` result does not send you to `generate_hero_images`; ask no second hero question. A predictive set (answer 2): pass `build: false`; the set needs a hero link and an audience, so ask now. One hero (answer 3): step 5 makes it.
+
+   **B. Otherwise (no `tweak_hero` in your tools):**
+   Without `tweak_hero`: When you ask the person anything before the options are made, ask about heroes in the same message: "Do you have your own hero
    images? Backstroke also makes hero options and sends each demographic cohort the one it
    predicts it will click. Backstroke draws the headline and button onto the image; if you want photos with no
    words on them, with the headline as normal text in the email under the photo, just say so." When they answer,
@@ -151,7 +158,9 @@ When `get_campaign_status` shows `step` `awaiting_hero_approval` or
    the image is a file, call `request_image_upload` and upload as its text says (no curl
    first in a hosted sandbox), then pass the `upload_id` it returns: as `upload_id` for a finished hero, in `upload_ids` for a
    photo. To learn which file is which (for example to ask which is the main hero), call
-   `request_image_upload` with that `upload_id`.
+   `request_image_upload` with that `upload_id`. A predictive set the person asks for: as in A.
+
+   **Then, in both cases:**
    To suggest audiences, call `list_audiences` (Klaviyo lists and segments, most used first) and
    let the person confirm or change them in one reply; they may pick more than one.
    When `create_campaign` refuses for audiences, use the names it gives. For the hero
@@ -162,17 +171,33 @@ When `get_campaign_status` shows `step` `awaiting_hero_approval` or
    and the build the hero approval starts, use it. Ask in one message, with the
    products and the brief. Then apply.
 
-5. **Backstroke hero options, on every campaign.** Right after the apply, call
-   `generate_hero_images` with the `campaign_id`, the brief as `description`, and any
+5. **Start the heroes, on every campaign.** Right after the apply, start them as the person chose.
+   Skip this step only when they asked for only their own images or one hero for everyone.
+
+   **A predictive set** (answer 2 with `tweak_hero`, or a set the person asked for): this is the one start. With `tweak_hero`, call `generate_hero_images` once with the `campaign_id`
+   and `chosen_by` person (no `quick_options`). Without `tweak_hero`, call `start_predictive_set` with the
+   `campaign_id` (add `control_image_url` only when the person gives their own control image). Tell the
+   person what the result's `tell_person` and `estimate` say. Without `tweak_hero`, tell them: the draft's name;
+   `low_minutes` to `high_minutes` from `estimate`; that it used 1 of today's sets, and `sets_left_today`;
+   that Backstroke emails them when the set is ready; that they can come back and say "show my heroes";
+   and any `warnings`. A refusal costs no set: do what it says. With `tweak_hero`, read the result's `generator`:
+   `hero_lab` means the set could not start and Backstroke made hero options instead. Tell the person the result's
+   first line (it says why), then continue with Hero options below from the status check. Otherwise go to `predictive-set` at
+   "Show and approve the set". It owns the wait, the approval and the add, and hands back to step 6.
+   Do not wait here; skip the hero options below and the hero approval.
+
+   **Hero options** (every other case). With `tweak_hero`, every hero-options call for a campaign adds `quick_options`
+   true: this one, More options, a retry and the call after the hero approval. Only the predictive set start leaves it out.
+   Call `generate_hero_images` with the `campaign_id`, the brief as `description`, and any
    photos the person gave as bases (`base_image_urls`, or `upload_ids`). Keep the
-   `run_id` it returns. Do not ask, and do it even when the person gave their own
-   finished heroes: the build waits for the options. Skip it only
-   when the person asked for only their own images or one hero for everyone. Backstroke
+   `run_id` it returns. With `tweak_hero` and answer 3, add
+   `quick_options` true and `max_options` 1: the person may then tweak it (`predictive-set`, Tweak a hero). Do not ask again, and do it even when the person gave their own
+   finished heroes: the build waits for the options. Backstroke
    draws the campaign's `hero_copy` on each option, and on each photo, so set it before
    this call. When the person wants the words as text under a photo with no words on it, not on the
    image, or their finished hero has no words on it, pass `copy_on_hero: false` (some brands default to it). The heroes the email sends are saved to the person's Hero Lab library;
    options never used are not. Check
-   `get_campaign_status` as its text says until `hero_images` are ready, then follow
+   `get_campaign_status` as its text says until the options are ready (`hero_set` with `tweak_hero`, else `hero_images`), then follow
    its next step. On a predictive brand, Backstroke sends each demographic cohort the hero it
    predicts that demographic cohort will click, from the options and the person's heroes. About
    a control group, say only what the preview or status says. On other brands, keep
@@ -180,20 +205,21 @@ When `get_campaign_status` shows `step` `awaiting_hero_approval` or
    person, score the options with `score_hero_generic` and use its `best` (if it is
    pending, check `get_hero_scores` as its text says). If the
    options fail, try once more; if they fail again, tell the person: the email builds
-   with their heroes or one hero, and they can send their own hero to swap in. When the person asks only
-   for hero images, names neither hero options nor a predictive set, and `start_predictive_set` is
-   available, first ask the one question its description gives and make nothing until they answer; a
-   predictive set goes to `predictive-set`. Never ask it for a campaign prompt: that gets hero options. For hero options with no email, call
+   with their heroes or one hero, and they can send their own hero to swap in.
+
+   For hero options with no email (with `tweak_hero`, ask step 4's question first), call
    `generate_hero_images` without `campaign_id`, then `get_campaign_status` with the
    `run_id`; to use a run's options in an email, pass the chosen option URL as
    `create_campaign` `hero_image_url` and the others as `alternate_hero_image_urls`. Pass `only_given_heroes: true` only when
-   the person says to use only their own images, `alternate_hero_image_urls: []`
+   the person says to use only their own images (answer 1 of the hero question says it), `alternate_hero_image_urls: []`
    only when they ask for one hero for everyone, and `control_group: false` only
    when they ask for no control group; once they ask, pass it on every later
    `create_campaign` call, including the build after the options. Never answer "drop
    the control" with `[]`: that also turns off the per-demographic-cohort heroes.
 
-6. **Wait for the build.** Check `get_campaign_status` with the `campaign_id` as its
+6. **Wait for the build.** After `predictive-set` adds a set, build once as the add result says
+   (`create_campaign`, `campaign_id`, `build: true`, preview then apply): the set is the heroes, so
+   there is no hero approval. Then check `get_campaign_status` with the `campaign_id` as its
    text says until its `step` is `built`. When the status has an `email_check`, say it
    first: it is Backstroke's check of the products and their order, and the Backstroke view
    shows the same one. Then give your own view of the `email_outline` against the brief
@@ -273,14 +299,11 @@ When `get_campaign_status` shows `step` `awaiting_hero_approval` or
    `get_campaign_status` after the approval; when the status has no such field, state no
    number. Give no lift percentage. End with "Want to swap anything, or shall I push it to
    Klaviyo as a draft?" After a swap, build again with `create_campaign` and
-   `build: true`; when the first product changed, the old hero options no longer fit:
-   call `generate_hero_images` again; with approval gates the new options wait at the hero
-   gate as in step 6, without gates build when they are ready (the build waits for them),
-   unless the person asked for only their own images or one hero for everyone: then skip the
-   options and build at once (the old product's hero leaves; the build uses theirs or picks one
-   from the new products); when `hero_copy` changed, redraw it with `from_run_id` as in step 6;
-   when the products changed and the campaign has no approval gates, call
-   `generate_subject_lines` again (with gates, wait at the email gate as in step 7); then preview the
+   `build: true`. A new first product makes the old hero options wrong: call `generate_hero_images`
+   again (a set owns the heroes: `predictive-set` says what to do); with gates the new options wait at
+   the hero gate, without gates the build waits for them; skip it for only their own images or one hero
+   for everyone (the old product's hero leaves; the build uses theirs or picks one from the new products). A changed `hero_copy`: redraw it with `from_run_id` as in step 6. Changed products
+   without gates: call `generate_subject_lines` again (with gates, wait at the email gate). Then preview the
    push again. Apply only on a yes given after the person saw this preview and its
    warnings; if you had no preview when they said yes, preview now, show it, and ask
    again. Never suggest a permission rule to skip a prompt. Then check
@@ -321,5 +344,5 @@ When `get_campaign_status` shows `step` `awaiting_hero_approval` or
   `subject-line-ab-optimizer`.
 - Pick one hero from candidate images first → `hero-winner-picker`, then pass the
   winning image link as `hero_image_url`.
-- A predictive set, when the person asks for one or picks it when asked → `predictive-set`.
+- A started predictive set → `predictive-set` at "Show and approve the set" (step 5).
 - Not connected / 401 → run `setup` first.

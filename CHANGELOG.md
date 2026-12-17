@@ -5,6 +5,18 @@ you** — not a dev diff. The `update` skill surfaces new entries after you upda
 so every release is a chance to discover what you can now do (a new capability is
 invisible until someone names it).
 
+## 0.11.0
+- **The agent asks one question about your hero at the start** (only on accounts that have tweaks
+  turned on; other accounts see no change): your own hero image, a predictive set (Backstroke makes
+  heroes and scores them for each cohort against your control; the default when Backstroke can make
+  one), or one hero made now that you can tweak. It makes nothing before you answer.
+- **Tweak a hero**: ask for one change to a hero ("tweak 2: make the sky darker"). The agent shows
+  the changed photo, scores it, and tells you how many cohorts the original and the edit each beat
+  your control in. You choose the edit or the original; nothing changes before you choose. It works
+  on the heroes of a predictive set and on the one hero. A set allows a limited number of tweaks. The agent only
+  tweaks when you ask, and it starts a new predictive set only on your yes.
+- **When a predictive set cannot start**: you get hero options at once, and the agent tells you why the set did not start.
+
 ## 0.10.0
 - **Subject lines and Klaviyo campaigns come back named the same way everywhere**: subject line
   ideas and pushed Klaviyo campaigns now carry the preview text and the Klaviyo campaign id under
