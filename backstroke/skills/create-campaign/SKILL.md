@@ -29,8 +29,8 @@ Take one prompt to a built email in Klaviyo, scheduled to send. **Run on by
 yourself.** Fill every gap you can from the brand and the catalog, and ask the person
 only for what you cannot know, in one message: the audience, the hero link, which template to use,
 and the hero question of step 4 (it differs by account). Two steps always wait for the person's explicit yes:
-the push to Klaviyo and the schedule. In review mode, two more steps wait: the hero approval and the email approval. `create_campaign` applies on the person's
-answer to the one message in step 4; if you asked nothing, show the preview and apply only on a yes. When the person asked not to be stopped (step 1), those words are the yes for `create_campaign`, never for the push or the schedule. A built draft is a fine place to stop.
+the push to Klaviyo and the schedule. In review mode, two more steps wait: the hero approval and the email approval. In autonomous mode, the email approval still waits. `create_campaign` applies on the person's
+answer to the one message in step 4; if you asked nothing, show the preview and apply only on a yes. When the person asked not to be stopped (step 1), those words are the yes for `create_campaign`, never for the email approval, the push or the schedule. A built draft is a fine place to stop.
 
 ## Tell the person what is happening
 - Before the first long step, say the plan and the assumptions you made (products, copy,
@@ -120,8 +120,12 @@ When `get_campaign_status` shows `step` `awaiting_hero_approval` or
    brand voice. Ask only for what is missing, all at once. If the person asks not to
    be stopped ("just do it", "do not ask me anything", "run it yourself"), call
    `create_campaign` with `approval_mode`
-   `autonomous` and `approval_mode_reason` set to their words. Otherwise leave
-   `approval_mode` unset: the account default applies.
+   `autonomous` and `approval_mode_reason` set to their words: Backstroke picks the
+   heroes, and the campaign has one review stop, at the built email, so the person can
+   review or edit it before the subject lines (the push still waits for their yes). Tell the
+   person that up front, in one line: "I'll pick the heroes and build it, then show you the
+   email once before the subject lines." Otherwise leave `approval_mode` unset:
+   the account default applies.
 
 2. **Pick the products.** Use the products the person named. Otherwise call
    `find_products` with words from the prompt (`on_sale` for a sale email). Pick up
@@ -220,7 +224,8 @@ When `get_campaign_status` shows `step` `awaiting_hero_approval` or
 6. **Wait for the build.** After `predictive-set` adds a set, build once as the add result says
    (`create_campaign`, `campaign_id`, `build: true`, preview then apply): the set is the heroes, so
    there is no hero approval. Then check `get_campaign_status` with the `campaign_id` as its
-   text says until its `step` is `built`. When the status has an `email_check`, say it
+   text says until its `step` is `built`, or `awaiting_email_approval` (then follow Approval gates
+   as well). When the status has an `email_check`, say it
    first: it is Backstroke's check of the products and their order, and the Backstroke view
    shows the same one. Then give your own view of the `email_outline` against the brief
    (the offer, the tone, what the check does not cover). Check the
@@ -252,7 +257,7 @@ When `get_campaign_status` shows `step` `awaiting_hero_approval` or
 
    When `edit_email` is in your tools, offer changes and a test send once, in the message that
    shows the built email: say the status's offer line, and do not repeat it at later steps.
-   Skip it when the person asked not to be stopped, or said to just do it all. `edit_email`
+   Do it when the person asked not to be stopped too: the built email is their one review stop. `edit_email`
    changes the layout (spacing, sizes, widths, alignment, colors, font weight, borders, order,
    what shows on mobile) and swaps images. It does not change words or links: send it only
    those parts, and say where the rest changes. The hero's headline, subheadline and button
@@ -267,9 +272,9 @@ When `get_campaign_status` shows `step` `awaiting_hero_approval` or
 
 7. **Backstroke predictive subject lines.** With approval gates (the status has
    `approval`), do not call `generate_subject_lines` after a build: the server starts the
-   subject lines after the email approval, or by itself in autonomous mode. Without gates,
+   subject lines after the email approval, in both modes. Without gates,
    call `generate_subject_lines` with the `campaign_id` after the build and, when `edit_email` is in
-   your tools, once the person has said whether they want edits, or the step 6 stop was skipped: edits are refused while the
+   your tools, once the person has said whether they want edits: edits are refused while the
    subject lines generate. Check `get_campaign_status` until `step`
    is `subject_lines_ready`. On a subject-line error, follow the status text. Show the
    `subject_line_options` (Backstroke predictive subject lines, made for this brand's

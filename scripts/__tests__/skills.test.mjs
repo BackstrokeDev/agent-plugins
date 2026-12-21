@@ -247,7 +247,7 @@ test("create-campaign step 6 offers edit_email only when it is in the tools, and
   ]) assert.ok(skill.includes(line), line);
   assert.ok(!skill.includes("A hero swap needs the approval steps"));
   // Edits are refused while subject lines generate, so step 7 (no gates) waits for the edit answer.
-  assert.ok(skill.includes("once the person has said whether they want edits, or the step 6 stop was skipped: edits are refused while the subject lines generate"));
+  assert.ok(skill.includes("once the person has said whether they want edits: edits are refused while the subject lines generate"));
 });
 
 // Adam on ap#9 (11-20): at the hero gate create_campaign is held, so own heroes go through the approval;
@@ -411,7 +411,12 @@ test("surge skill shows every preview warning", () => {
 test("create-campaign asks about edits after the build and offers a test send before the push", () => {
   const skill = readFileSync(join(root, "backstroke", "skills", "create-campaign", "SKILL.md"), "utf8").replace(/\s+/g, " ");
   assert.ok(skill.includes("offer changes and a test send once, in the message that shows the built email"));
-  assert.ok(skill.includes("Skip it when the person asked not to be stopped, or said to just do it all"));
+  // Owen 12-18: autonomous has one review stop, at the built email, and says so up front.
+  assert.ok(skill.includes("Do it when the person asked not to be stopped too: the built email is their one review stop."));
+  assert.ok(skill.includes("then show you the email once before the subject lines."));
+  assert.ok(skill.includes("the server starts the subject lines after the email approval, in both modes."));
+  assert.ok(skill.includes("until its `step` is `built`, or `awaiting_email_approval` (then follow Approval gates as well)"));
+  assert.ok(!/by itself in autonomous mode|Skip it when the person asked not to be stopped/.test(skill));
   assert.ok(skill.includes("Any rebuild (`build: true`) drops every edit, and so does a headline change or a product swap, because both rebuild: do those before layout edits"));
   assert.ok(skill.includes("`send_test_email` sends one email per hero that at least one cohort gets, to the signed-in person only: say how many"));
   assert.ok(skill.includes("For a test to anyone else, point to Send Test in the Backstroke app (`app_url`)"));
@@ -451,9 +456,9 @@ test("create-campaign lists schedule_campaign and no gated tool, so hosts withou
 });
 
 // Adam on #15: the autonomous yes covers the draft only, and ships with the guard that it is no schedule yes.
-test("create-campaign: a request not to be stopped is the yes for the draft only, never for the push or schedule", () => {
+test("create-campaign: a request not to be stopped is the yes for the draft only, never for the email approval, push or schedule", () => {
   const body = byName(readSkills(root), "create-campaign").body.replace(/\s+/g, " ");
-  assert.match(body, /those words are the yes for `create_campaign`, never for the push or the schedule/);
+  assert.match(body, /those words are the yes for `create_campaign`, never for the email approval, the push or the schedule/);
   assert.match(body, /A yes to an earlier step, or "just do it", is not that yes\./);
 });
 
