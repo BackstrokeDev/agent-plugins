@@ -411,8 +411,9 @@ test("surge skill shows every preview warning", () => {
 test("create-campaign asks about edits after the build and offers a test send before the push", () => {
   const skill = readFileSync(join(root, "backstroke", "skills", "create-campaign", "SKILL.md"), "utf8").replace(/\s+/g, " ");
   assert.ok(skill.includes("offer changes and a test send once, in the message that shows the built email"));
-  // Owen 12-18: autonomous stops once, at the built email, so the person can edit before the subject lines.
-  assert.ok(skill.includes("Do it when the person asked not to be stopped too: the built email is their one stop."));
+  // Owen 12-18: autonomous has one review stop, at the built email, and says so up front.
+  assert.ok(skill.includes("Do it when the person asked not to be stopped too: the built email is their one review stop."));
+  assert.ok(skill.includes("then show you the email once before the subject lines."));
   assert.ok(skill.includes("the server starts the subject lines after the email approval, in both modes."));
   assert.ok(skill.includes("until its `step` is `built`, or `awaiting_email_approval` (then follow Approval gates as well)"));
   assert.ok(!/by itself in autonomous mode|Skip it when the person asked not to be stopped/.test(skill));
@@ -455,9 +456,9 @@ test("create-campaign lists schedule_campaign and no gated tool, so hosts withou
 });
 
 // Adam on #15: the autonomous yes covers the draft only, and ships with the guard that it is no schedule yes.
-test("create-campaign: a request not to be stopped is the yes for the draft only, never for the push or schedule", () => {
+test("create-campaign: a request not to be stopped is the yes for the draft only, never for the email approval, push or schedule", () => {
   const body = byName(readSkills(root), "create-campaign").body.replace(/\s+/g, " ");
-  assert.match(body, /those words are the yes for `create_campaign`, never for the push or the schedule/);
+  assert.match(body, /those words are the yes for `create_campaign`, never for the email approval, the push or the schedule/);
   assert.match(body, /A yes to an earlier step, or "just do it", is not that yes\./);
 });
 

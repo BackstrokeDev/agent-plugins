@@ -6,9 +6,9 @@ so every release is a chance to discover what you can now do (a new capability i
 invisible until someone names it).
 
 ## 0.12.0
-- **"Just do it" now stops once, at the built email**: when you ask the agent not to stop for you,
-  Backstroke still picks the heroes and builds the email, then waits for you to look at it. Edit it
-  in Backstroke or in the chat, then say yes, and Backstroke writes the subject lines for the email you approved.
+- **"Just do it" now has one review stop, at the built email**: when you ask the agent not to stop for you,
+  it says so up front. Backstroke still picks the heroes and builds the email, then waits for you to look at it. Edit it
+  in Backstroke or in the chat, then say yes, and Backstroke writes the subject lines for the email you approved. The push to Klaviyo still waits for your yes.
 
 ## 0.11.0
 - **The agent asks one question about your hero at the start** (only on accounts that have tweaks
